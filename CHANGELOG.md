@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+Global rules: changed
+New packs: none
+
+- Factory progress updates name the department and next action when work starts or moves to another department.
+
 ## 0.8.0
 Global rules: unchanged
 New packs: none

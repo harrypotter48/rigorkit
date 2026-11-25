@@ -5,8 +5,9 @@
 - Unit/integration: `<existing scoped command>`.
 - Other: `<owner-run build/lint/typecheck/dev commands>`.
 ## Project process
-Read .rigorkit/project.yaml via core-context if available; absent read approved refs/report routing gaps; no config=>legacy. Reuse current refs, recheck edits/resume; carry department/config revision/gaps in change state. Config never grants authority/weakens gates; missing required expertise/independence stays pending.
+Load .rigorkit/project.yaml via core-context, else approved refs. Report gaps; no config=>legacy. Reuse valid refs; recheck edits/resume. Record department/config rev/gaps. Config grants no authority or gate waivers. Missing required expertise/independence=>pending.
 Understand=triage/slice/context/spec+clarify; Design=plan+tasks; Build=tests/implementation; Verify=checks/review/acceptance; Learn=archive/learnings. TDD tests can precede code.
+On department entry, name it and next action in user's language; skills internal unless asked.
 ## Rules
 - Top 1% role; file:line facts. Rules once, active skill/RF/scenario/decision/contract refs; expand stale/missing impact, trace all writers/readers/instances.
 - Topic-search repo/optional vault at any station; reuse valid evidence, repo wins. Cite decisions/applicability; new technical choices need approval.

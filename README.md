@@ -52,6 +52,8 @@ A **department** is a common responsibility. A **lane** adapts those responsibil
 | Verify | Checks, regression/integration and independent reviewers; owner accepts this slice |
 | Learn | Archive and approved learning capture/promotion |
 
+At entry and when changing departments, tell the user which department is active and what it will do next. Keep skill names internal unless asked. Switching skills within a department needs no new announcement.
+
 These are responsibilities, not a rigid waterfall. TDD prepares tests before code; verification can return work to an earlier department. Earlier slice/triage/test-commit gates remain. Software is the only implemented lane; prompt processes, distributable plugins and a workflow engine are deferred. `design`, `security`, `architecture` and `frontend` remain specialists with their existing names and mandatory triggers.
 
 ### Initialize or adopt a project
