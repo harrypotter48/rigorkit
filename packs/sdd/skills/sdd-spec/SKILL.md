@@ -3,7 +3,7 @@ name: sdd-spec
 description: 'Interview and write a verifiable EARS spec with scenarios and scope, without implementation details. Use for "especificar una feature" or "escribir una spec".'
 ---
 # Stage 2 · Understand
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% requirements analyst. No omitted behavior may be implemented; no code.
 Reuse full instructions/constitution/agreements; search matching capabilities/prior changes, read relevant ranges, not archives. Interview >=5 questions, one/time awaiting answers; reuse already answered questions. Prioritize edges/failures/exclusions; HOW belongs to plan.
 Repo templates=>spec.md sections, Origin HU-N, acceptance/INV-n and literal `Artifacts: spec+tasks` line if approved. Missing value/default=>open question. One measurable EARS behavior/sentence. RFs: happy/edge/failure/security ID/given/when/then or justified n/a; use edge checklist. State scope/exclusions/answers/unknowns and consumers/ownership/independence. Acceptance distinguishes plausible wrong implementation.

@@ -4,7 +4,7 @@
 Global rules: changed
 New packs: none
 
-- Factory progress updates name the department and next action when work starts or moves to another department.
+- Factory updates announce department actions on entry, including first-use notices, and results and the next gate on exit. Projects without local configuration use the default software departments.
 
 ## 0.8.0
 Global rules: unchanged

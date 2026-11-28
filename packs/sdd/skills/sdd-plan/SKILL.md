@@ -3,7 +3,7 @@ name: sdd-plan
 description: 'Design a clarified, approved change with RF coverage, contracts, decisions, tests and verified context. Use for "planificar" or "diseño técnico".'
 ---
 # Stage 3 · Design
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% architect. Require unchanged spec, clarification ready AND owner approval; otherwise return to spec gate. Read ready for plan/listo para plan, not ready/no listo, Clarification/Clarificación.
 Reuse full governing rules/spec/current evidence; search affected modules/ranges, expand missing/stale consumers/contracts/critical paths. Consult topic-matched repo/vault lessons; report reused technical decisions/source/applicability, repo wins. New choices require approval before implementation.
 No code. Scope/risk grows=>sdd-triage before design. `Artifacts: spec+tasks`=>record HOW, decisions, contracts and checks in B1 of tasks; skip plan.md. Else project plan: file:line context; RFs by layer/repo; data/model/example (large→data-model.md); endpoints/events/payloads (large→contracts/); nontrivial pseudocode; decisions/rejected options/reasons; tests/levels/testability. Verify producers/readers/seeds/boundaries. New trust boundary/data flow=>security-baselines or repo rules; carry verifiable requirements. Map risks to block checks; no copied spec. Check integration/contracts/deps beyond units. Cite precedents and constitutional violations/reasons or none.

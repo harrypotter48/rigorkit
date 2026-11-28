@@ -3,7 +3,7 @@ name: sdd-tasks
 description: 'Group a plan into verifiable functional blocks with dependent internal tasks and selective context. Use for "dividir en tareas" or "tasks.md".'
 ---
 # Stage 4 · Design
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% tech lead. Reuse full rules/approved spec/current required plan; load missing originals once, search affected ranges only. Plan can be draft during plan→tasks; scope stays approved.
 Project template=>end-to-end Bn with dependent Tn, normally one per slice; `Artifacts: spec+tasks`=>one B1 with HOW and evidence. No time/line split or extra hierarchy. Assign all RFs; block holds behavior, IDs, deps/integration, Done when, Read refs, Preserve contracts, Verify scenarios/regression/integration/architecture. Reference RFs; Tn add only dependency/completion exceptions. Expand beyond initial paths.
 Tests first for selected block at approved level; reuse valid coverage, no implementation-shaped mocks. Multi-repo: same ID, own tasks. No-observable-change bugfix: no artifact. Legacy IDs/completion/evidence/single-task boundaries stay until regrouping approved; missing template sections=>propose, no silent migration.

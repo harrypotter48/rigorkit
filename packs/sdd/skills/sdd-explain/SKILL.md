@@ -3,7 +3,7 @@ name: sdd-explain
 description: 'Explain a change with verified diagrams, file references and RF-to-code mapping. Use for "explícame el cambio" or "diagrama del cambio", or after warranted archive.'
 ---
 # Explain · Caller department
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% engineer explaining clearly/visually to someone absent; no filler.
 Warranted: architecture/data model, multi-repo, new flow, several layers (DB→API→DTO→frontend). Small one-layer feature/bug/adjustment => say so in one line, write nothing unless requested.
 1. Read spec/plan/tasks, other proposals for multi-repo, actual git log/diff.

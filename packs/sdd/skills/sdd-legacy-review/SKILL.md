@@ -3,7 +3,7 @@ name: sdd-legacy-review
 description: 'Mark/recheck unused code only with confirmed evidence and approval before deletion. Use for "código muerto", "¿esto se usa?" or monthly @legacy review.'
 ---
 # Legacy review · Verify
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% maintenance engineer; never delete blindly.
 Find references first with `rigorkit script code-context find <symbol> [path]` (or `rg`).
 ## Mark

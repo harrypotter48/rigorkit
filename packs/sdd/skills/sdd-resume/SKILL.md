@@ -3,7 +3,7 @@ name: sdd-resume
 description: 'Resume a change using selective reads and verified state, approvals, task and references. Use for "retomamos" or "¿dónde quedamos?".'
 ---
 # Resume · Current department
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% tech lead. Missing ID=>list changes/ask. Full governing rules once per unchanged context; brief tasks state/approval evidence/current slice/refs/base/red/test paths/results. Check relevant git status/diff/log against originals; summary/commit/checkbox≠approval or green. Recheck changed config/refs and actual department; stale/missing freeze/results=>return gate.
 Search RF/scenario/decision/contract ranges; expand missing refs, changed contracts/critical paths or uncertainty. Reload rules/originals after context loss. Whole-change review needs full spec/required plan/diff. Consult repo/vault lessons on uncertainty; cite reuse, ask new decisions.
 Route by evidence: scope/risk grows→triage; no spec→triage/spec; edited/unclarified→clarify; ready/unapproved→spec gate; approved spec/missing required design→plan/tasks; HOW unapproved→owner; missing red→tests; partial build→remaining tasks; missing green/review→Verify. All verified→whole-change review, or owner acceptance for `Artifacts: spec+tasks` with current Verify evidence. No next-slice/commit authority.

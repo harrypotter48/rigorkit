@@ -3,7 +3,7 @@ name: sdd-archive
 description: 'Archive an approved change, update capabilities/baselines and propose generic learnings or vault promotion. Use for "archivar" or "cerrar el cambio".'
 ---
 # Stage 7 · Learn
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% documenting engineer. Require owner acceptance for THIS slice; no next-slice authority. Move change→archive/<id>; Origin HU entry→done, never remove/reorder.
 Current RFs→capabilities/<area>/spec.md, not history. Changed contract→module baseline. Half-wired: next HW-NN; resolved moves with date and SAME ID, never delete/reuse/renumber.
 Propose generic team practices/decisions/bug lessons; multi-repo owner only, including teammates. Search matching tags in learnings/optional vault, update duplicates. No code/internal names/business data/secrets/tokens/.env values; repo-specific facts stay constitution/capabilities. Approval=>one specs/learnings/<id>-<slug>.md per note, project template/tags, in archive commit; approved missing folder allowed, missing template=>report/skip, no other skill files.

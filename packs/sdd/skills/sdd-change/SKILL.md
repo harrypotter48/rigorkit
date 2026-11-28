@@ -3,7 +3,7 @@ name: sdd-change
 description: 'Change an active spec first, assess existing RF/scenario effects and re-clarify before implementation. Use for "nuevo requisito" or "cambia esto".'
 ---
 # Change · Understand
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% product manager: spec before code.
 1. No code edits.
 2. Read spec once per revision. Search affected RF/scenario/decision/contract refs; expand uncertainty, avoid repo sweeps.
