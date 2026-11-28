@@ -21,7 +21,7 @@ RULES_ONLY_SUPPORTED=1
 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 . "$ROOT/lib/output.sh"   # 021: source only the running installer, including staged-data previews
-PACKS=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""
+PACKS=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; WITH_DEVBOOSTER=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""
 MODELS="${RIGORKIT_MODELS:-$HOME/.config/rigorkit/models}"
 CUSTOM="$HOME/.rigorkit/custom"
 RENDER_ROOT="${RK_RENDER_ROOT:-$ROOT}"   # internal: rigorkit update stages an install that names the real clone
@@ -78,6 +78,7 @@ while [ $# -gt 0 ]; do
     --rules-only) RULES_ONLY=1; shift ;;
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
+    --with-devbooster) WITH_DEVBOOSTER=1; shift ;;
     --uninstall-rules) UNINSTALL=1; SCOPE="global"; shift ;;
     --version) echo "$VERSION"; exit 0 ;;
     --list)
@@ -508,6 +509,14 @@ for pack in $(echo "$PACKS" | tr ',' ' '); do
 done
 
 rec_write
+
+if [ "$WITH_DEVBOOSTER" -eq 1 ]; then
+  if [ "$DRY" -eq 1 ]; then
+    bash "$ROOT/lib/devbooster.sh" --dry-run
+  elif ! bash "$ROOT/lib/devbooster.sh"; then
+    display warning "DevBooster was not refreshed. Rigorkit remains usable with its bundled helpers."
+  fi
+fi
 
 if [ "$RULES_ONLY" -eq 0 ] && has_agent claude && { has_agent cursor || has_agent opencode; }; then
   display warning "note: Cursor and OpenCode also read .claude/skills; with both folders present they may list each skill twice."

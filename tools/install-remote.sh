@@ -494,6 +494,13 @@ main() {
     clone) existing_clone ;;
     *) new_clone ;;
   esac
+  if [ "${RIGORKIT_WITH_DEVBOOSTER:-0}" = 1 ]; then
+    if ! plain_file "$T/lib/devbooster.sh" || ! safe_clone; then
+      warn "this clone cannot install DevBooster; update Rigorkit and run rigorkit update --with-devbooster"
+    elif ! bash "$T/lib/devbooster.sh"; then
+      warn "DevBooster was not refreshed. Rigorkit remains usable with its bundled helpers."
+    fi
+  fi
   shell_notes
   exit "$RK_FAILED"
 }

@@ -1,5 +1,14 @@
 #!/usr/bin/env bash
 # code-context find <symbol> [path] — one path:line[,line...] per matching file.
+# Prefer DevBooster when it explicitly advertises the compatible command.
+for devbooster_bin in "$HOME/.dev-productivity-suite/bin/devbooster" devbooster; do
+  if command -v "$devbooster_bin" >/dev/null 2>&1 \
+    && devbooster_support=$("$devbooster_bin" supports code-context 2>/dev/null) \
+    && [ "$devbooster_support" = devbooster-supports-v1 ]; then
+    exec "$devbooster_bin" code context "$@"
+  fi
+done
+
 set -o pipefail
 
 usage() {

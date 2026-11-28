@@ -14,7 +14,7 @@ REC="$STATE/global"
 OLDDIR="$HOME/.local/share/rigorkit/scripts"
 . "$CODE/lib/common.sh"
 
-DRY=0; IA=0; NO=0; FAILED=0; UNANSWERED=0; ASKED=0; REFRESH=0; LOCKED=0; STAGE=""; DRYTMP=""
+DRY=0; WITH_DEVBOOSTER=0; IA=0; NO=0; FAILED=0; UNANSWERED=0; ASKED=0; REFRESH=0; LOCKED=0; STAGE=""; DRYTMP=""
 KIND=global; BASE="$HOME"; SBASE=""   # scope being refreshed: global (~) or project (017)
 SKIPPED=(); PENDING=()
 [ -t 0 ] && [ -t 2 ] && IA=1
@@ -164,7 +164,7 @@ phase1() {
   fi
   # Phase-2 contract (kept by every release): the clone's lib/update.sh, run by the lock owner (same pid,
   # exec) with RK_UPDATE_FROM=<previous version> and no arguments.
-  exec env RK_UPDATE_FROM="$current" bash "$CLONE/lib/update.sh"
+  exec env RK_UPDATE_FROM="$current" RK_UPDATE_DEVBOOSTER="$WITH_DEVBOOSTER" bash "$CLONE/lib/update.sh"
 }
 
 # --- phase 2 -------------------------------------------------------------------------------------------
@@ -560,6 +560,14 @@ phase2() {
   startup_blocks
   refresh "$from" "$to"
   projects "$to"
+  if [ "$WITH_DEVBOOSTER" -eq 1 ] || [ -x "$HOME/.dev-productivity-suite/bin/devbooster" ]; then
+    if [ "$DRY" -eq 1 ]; then
+      display_safe question "would install or refresh DevBooster"
+      ASKED=1
+    elif ! bash "$CODE/lib/devbooster.sh"; then
+      display_safe warning "DevBooster was not refreshed. Rigorkit remains usable with its bundled helpers."
+    fi
+  fi
   if [ "${#PENDING[@]}" -gt 0 ]; then echo "pending (answered no; asked again at the next update):" | rk_present warning; for e in "${PENDING[@]}"; do say_safe "  $e"; done; fi
   if [ "${#SKIPPED[@]}" -gt 0 ]; then echo "skipped (no terminal; run rigorkit update in a terminal to answer):" | rk_present warning; for e in "${SKIPPED[@]}"; do say_safe "  $e"; done; fi
   if [ "$DRY" -eq 1 ] && [ "$ASKED" -eq 0 ] && [ "$from" = "$to" ]; then echo "nothing to do" | rk_present success; fi
@@ -570,6 +578,7 @@ main() {
   while [ $# -gt 0 ]; do
     case "$1" in
       --dry-run) DRY=1; shift ;;
+      --with-devbooster) WITH_DEVBOOSTER=1; shift ;;
       -h|--help) rk_helpfile "$ROOT/help/update.txt"; return 0 ;;
       *) err "unknown option: $1 (see rigorkit help update)"; return 2 ;;
     esac
@@ -577,6 +586,7 @@ main() {
   trap cleanup EXIT
   if [ -n "${RK_UPDATE_FROM-}" ] && [ "$DRY" -eq 0 ] && owns_lock; then   # phase 2 of the new code, after the move
     LOCKED=1
+    [ "${RK_UPDATE_DEVBOOSTER-}" != 1 ] || WITH_DEVBOOSTER=1
     write_state "$(tr -d ' \t\r\n' < "$ROOT/VERSION")"
     phase2 "$RK_UPDATE_FROM"
     return $?
