@@ -13,8 +13,8 @@ for a in "$@"; do
 done
 
 out=$(mktemp "${TMPDIR:-/tmp}/rigorkit-git-compact.XXXXXX") || exit 1
-idx=''
-trap 'rm -f "$out" ${idx:+"$idx"}' EXIT
+index_dir=''
+trap 'rm -f "$out"; if [ -n "$index_dir" ]; then rm -f "$index_dir/index" "$index_dir/index.lock"; rmdir "$index_dir"; fi' EXIT
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1
 # Clean/smudge filters from the repository's config are emptied (status and diff re-hash files).
@@ -28,11 +28,11 @@ g() { git --no-pager -c color.ui=never -c core.hooksPath=/dev/null -c core.fsmon
   -c core.quotePath=false -c protocol.allow=never -c protocol.file.allow=never -c protocol.ssh.allow=never -c protocol.http.allow=never -c protocol.https.allow=never -c protocol.git.allow=never -c protocol.ext.allow=never ${filters[@]+"${filters[@]}"} "$@"; }
 [ "$(g rev-parse --is-bare-repository 2>/dev/null)" != true ] || { echo "git-compact: refusing a bare repository" >&2; exit 2; }
 
-# git diff refreshes and rewrites the index even with optional locks off: give it a private copy.
-if [ "$sub" = diff ]; then
-  real=$(g rev-parse --git-path index 2>/dev/null) && [ -f "$real" ] \
-    && idx=$(mktemp "${TMPDIR:-/tmp}/rigorkit-git-compact-index.XXXXXX") && cp "$real" "$idx" \
-    && export GIT_INDEX_FILE=$idx
+# git diff can refresh the index. Preserve its timestamp so Git still checks racy entries.
+if [ "$sub" = diff ] && real=$(g rev-parse --git-path index 2>/dev/null) && [ -f "$real" ]; then
+  index_dir=$(mktemp -d "${TMPDIR:-/tmp}/rigorkit-git-compact-index.XXXXXX") || exit 1
+  cp -p "$real" "$index_dir/index" || exit 1
+  export GIT_INDEX_FILE=$index_dir/index
 fi
 
 case $sub in
