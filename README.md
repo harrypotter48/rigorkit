@@ -145,6 +145,23 @@ rigorkit update
 ```
 `rigorkit update` moves `~/.rigorkit` to the newest release, prints the changelog of every version in between, and then asks before it rewrites your startup block, global rules, global skills and agents (edited copies one by one, with the diff), installs new packs or removes old scripts. A global install made before 0.3.0 has no record: run `rigorkit install --global --pack <packs> --agent <agents>` once (without `--force`) so updates can manage it.
 
+### Optional DevBooster integration
+
+Run `rigorkit update --with-devbooster` to add DevBooster, or pass
+`--with-devbooster` to `rigorkit install` alongside your pack options. For the
+one-line bootstrap, pass `RIGORKIT_WITH_DEVBOOSTER=1` to the receiving shell.
+The installer fetches the configured release tag from the private DevBooster
+repository using your GitHub SSH access. It checks that the tag points to the
+pinned commit and that `package.json` declares the tag version before building
+with local Node and Yarn. The managed checkout lives under
+`~/.dev-productivity-suite/releases/<commit>`. A launcher is linked from
+`~/.local/bin/devbooster` when available. Rigorkit discovers the managed
+command even when that directory is absent from `PATH`.
+
+Later `rigorkit update` runs refresh a managed installation when the pin
+changes. A failed fetch or build keeps the previous DevBooster. The bundled
+helpers remain available without DevBooster or private repository access.
+
 ### Find and register your projects
 Every `rigorkit install --project <dir>` registers that project in `~/.local/state/rigorkit/projects`; projects installed before 0.6.0 are found with `rigorkit scan`.
 

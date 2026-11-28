@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3
+Global rules: unchanged
+New packs: none
+
+- Rigorkit can optionally install and update DevBooster at a pinned release. `code-context` and `git-compact` delegate to a compatible DevBooster and retain their bundled fallbacks.
+
 ## 0.8.2
 Global rules: unchanged
 New packs: none

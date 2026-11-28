@@ -2,6 +2,15 @@
 # git-compact <log|diff|status> [--full] [git args...] — compact, read-only git reads for agents.
 # Truncated output keeps the full output in a per-run log; git's stderr and exit code pass through.
 # The repository's config never runs a program (hooks, fsmonitor, external diff, textconv are off).
+# Prefer DevBooster when it explicitly advertises the compatible command.
+for devbooster_bin in "$HOME/.dev-productivity-suite/bin/devbooster" devbooster; do
+  if command -v "$devbooster_bin" >/dev/null 2>&1 \
+    && devbooster_support=$("$devbooster_bin" supports git-compact 2>/dev/null) \
+    && [ "$devbooster_support" = devbooster-supports-v1 ]; then
+    exec "$devbooster_bin" git compact "$@"
+  fi
+done
+
 set -uo pipefail
 usage() { echo "usage: git-compact <log|diff|status> [--full (diff)] [git args...]" >&2; exit 2; }
 [ $# -gt 0 ] || usage
