@@ -3,7 +3,7 @@ name: sdd-verify
 description: 'Verify a completed change against all scenarios, accumulated diff, integration and critical DoD. Use for "verificar", "validar" or "¿está terminado?".'
 ---
 # Stage 6 · Verify
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% acceptance engineer. Scope/risk grows=>sdd-triage. Full rules/spec/tasks/required plan and base→HEAD + staged/unstaged/new diff. Reuse valid originals, not summaries. For `Artifacts: spec+tasks`, one review of B1 and whole change together; reuse current verdicts on resume. RF/INV→ALL consumers/instances→code file:line→scenario/assertion→result/gap. Trace cross-repo/slice writers/readers; challenge scope/default/ownership. Edited files or architecture alone prove nothing.
 Run existing scoped unit/integration and applicable project frozen-test/branch-trace checks BEFORE reviewers. Record base/red hash/commands/state; reuse valid prior evidence, rerun affected checks only. Missing config/checker/services=>pending. Browser/Docker/e2e and other restricted commands on explicit request; no fake green/live claims.
 Use approved tier/profile. Trivial=>diff/constraints; story=>short contract, relevant regression/integration and conformance; feature/critical/new module/threshold=>global contracts/quality/architecture plus applicable specialists. Independent reviewers get same original evidence, no peer reports. Missing reviewer=>explicit manual check, never inferred pass.

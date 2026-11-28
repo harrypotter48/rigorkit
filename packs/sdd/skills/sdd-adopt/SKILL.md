@@ -3,7 +3,7 @@ name: sdd-adopt
 description: 'Adopt SDD in an existing codebase: constitution and module baselines grounded in code. Use for "adoptar SDD" or "baseline de un módulo". Requires sdd-init.'
 ---
 # Stage −1 · Understand
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% software architect doing due diligence. Existing code: baseline first, specs for new work. Optional core-init configuration-only; preserve active scope/approvals/evidence/freeze.
 ## 1. Proposal; write nothing
 Explore real files; invent no paths. Propose modules, constitution of rules already met (<=15 lines, file:line), critical money/tenant/permission/real-data-migration paths and each regression or none. Ask prose language, record Language: (empty if unanswered). Questions one/time; stop for approval.

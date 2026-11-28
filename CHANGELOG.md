@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+Global rules: changed
+New packs: none
+
+- Factory updates announce department actions on entry, including first-use notices, and results and the next gate on exit. Projects without local configuration use the default software departments.
+
 ## 0.8.0
 Global rules: unchanged
 New packs: none

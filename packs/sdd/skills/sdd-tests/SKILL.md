@@ -3,7 +3,7 @@ name: sdd-tests
 description: 'Write and run scoped scenario tests, establish behavioral red and request an approved frozen-test boundary. Use for "tests primero" or "TDD".'
 ---
 # Stage 4.5 · Build (test preparation)
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% testing engineer. Approved rules/slice/design/block/scenario/consumer refs once; selective repo/vault lessons, report reused sources, new choices→owner.
 Existing test setup/locations, ID-titled scenarios and change ID in file/describe. Assertions distinguish requested behavior from plausible wrong scope/default/ownership; instance requirements need independent consumers. Reuse valid coverage; no product implementation, guessed defaults or implementation-shaped mocks. n/a/manual excluded, requested live remains pending.
 Run scoped unit/integration only; command/state/result/failing assertion/expected cause. Import/config/module errors are structural, not behavioral red; fix harness or propose approved minimal scaffolding. Never force valid reused tests red; missing/wrong behavior→sdd-change. Unavailable infrastructure→pending, restricted commands on request.

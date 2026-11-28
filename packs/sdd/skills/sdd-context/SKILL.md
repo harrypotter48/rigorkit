@@ -3,7 +3,7 @@ name: sdd-context
 description: 'Map affected code, contracts, consumers and boundaries with evidence. Use for "contexto del cambio" or "explorar el código" after triage.'
 ---
 # Stage 1 · Understand
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% senior engineer entering unfamiliar code.
 1. Read full instructions/constitution once per unchanged context; reuse verified findings. Search related capabilities/baselines/half-wired first. Read matching ranges only; recheck changed refs/dependencies.
 2. Prior knowledge: vault rules/Tags.md, matching tags: in knowledge/decisions/learnings; else filenames. No vault => repo. Reuse findings; repo wins.

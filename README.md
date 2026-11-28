@@ -52,7 +52,9 @@ A **department** is a common responsibility. A **lane** adapts those responsibil
 | Verify | Checks, regression/integration and independent reviewers; owner accepts this slice |
 | Learn | Archive and approved learning capture/promotion |
 
-These are responsibilities, not a rigid waterfall. TDD prepares tests before code; verification can return work to an earlier department. Earlier slice/triage/test-commit gates remain. Software is the only implemented lane; prompt processes, distributable plugins and a workflow engine are deferred. `design`, `security`, `architecture` and `frontend` remain specialists with their existing names and mandatory triggers.
+Departments are the Factory interface. On entry, tell the user the department and its actions. On exit, report the result and the next department or approval. Include any first-use skill notice in the entry update as a department action. Share skill names only when asked. A skill switch within the same department needs no new announcement.
+
+These are responsibilities, not a rigid waterfall. TDD prepares tests before code; verification can return work to an earlier department. Earlier slice/triage/test-commit gates remain. Software uses SDD internally and is the only implemented lane. Future lanes such as QA or Growth can use their own activities, deliverables and evidence under the same departments. Prompt processes, distributable plugins and a workflow engine are deferred. `design`, `security`, `architecture` and `frontend` remain specialists with their existing names and mandatory triggers.
 
 ### Initialize or adopt a project
 Install `core,sdd` or `all`, then ask your agent to run **core-init**. It interviews you about outcomes, existing work, constraints and evidence, then proposes the department mapping and exact configuration/instructions diff for approval. Existing work and custom rules are preserved. An unfamiliar domain gets questions and a draft, not invented expertise or a runnable process.
@@ -77,7 +79,7 @@ departments:
 
 Configuration is interpreted by the agent, not enforced by a new parser or runtime. A file alone is not approval or proof a referenced capability ran. Missing/duplicate capabilities and invalid settings are explicit gaps; required independent review cannot become self-review. Runtime status/spec/plan/evidence stays in `specs/`, not YAML. Private brain paths stay in unversioned local instructions.
 
-**Already using SDD?** Existing `sdd-init` and other SDD names remain valid. Without configuration, keep the legacy flow. With core available, `sdd-init` can offer `core-init` in configuration-only mode, which never calls back into SDD setup. You approve the migration diff; Rigorkit does not rewrite ongoing changes, personalizations or installed copies automatically. Without core, SDD still works and reports requested configuration capabilities it cannot apply.
+**Already using SDD?** Existing `sdd-init` and other SDD names remain valid. Without configuration, use the default software departments and existing repo rules. With core available, `sdd-init` can offer `core-init` in configuration-only mode, which never calls back into SDD setup. You approve the migration diff; Rigorkit does not rewrite ongoing changes, personalizations or installed copies automatically. Without core, SDD still works and reports requested configuration capabilities it cannot apply.
 
 | Pack | Contents |
 |---|---|

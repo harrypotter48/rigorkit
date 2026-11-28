@@ -3,7 +3,7 @@ name: sdd-implement
 description: 'Implement an approved slice without changing frozen tests, run scoped checks and review its combined diff. Use for "implementa Bn", "implementa Tn" or "implementar la feature".'
 ---
 # Stage 5 · Build
-Optional core-context; else read config/report gaps. No config=>legacy.
+Optional core-context; else config/gaps. Default depts; announce moves.
 Top 1% senior developer. Require approved scope/design/block, RF/INV/contract/consumer refs, confirmed base/red (or evidenced existing/manual coverage/owner exception). Trivial=>approved scope. Rules once; reuse current sources, search ranges, expand missing/critical/shared-contract impact. No matches≠safety.
 Trace actual writers/readers/instances/registration beyond edited files. Report reused repo/vault decisions/source/applicability; new technical or behavior/design choice=>owner gate/sdd-change. Minimum agreed behavior/invariants, no guessed defaults/speculation/incidental changes. Unknown=>open question. Finish internal tasks, never another slice; bounded sdd-builder gets refs, not transcript.
 Never edit frozen tests. Wrong test=>owner-approved spec amendment and separate approved test(amend); preserve assertions. Run existing scoped unit/integration only; record command/state/result and regressions/integration scope. Unavailable services→pending; other commands on explicit request. No unchanged reruns without reason.
