@@ -28,13 +28,18 @@ st() { # key -> value from the check state (empty when absent or unreadable)
   awk -v k="$1" 'index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }' "$STATE/check" 2>/dev/null
 }
 digits() { case $1 in ''|*[!0-9]*) return 1 ;; esac; }
-write_state() { # checked newest declined: atomic rewrite, silent on failure
-  [ -L "$STATE" ] && return 1
-  ( umask 077; mkdir -p "$STATE" ) 2>/dev/null || return 1
-  t=$( (umask 077; mktemp "$STATE/check.XXXXXX") 2>/dev/null ) || return 1
-  if printf 'checked=%s\nnewest=%s\ndeclined=%s\n' "$1" "$2" "$3" > "$t" 2>/dev/null && mv -f "$t" "$STATE/check" 2>/dev/null; then return 0; fi
-  rm -f "$t" 2>/dev/null; return 1
-}
+record_decline() ( # checked newest: skip if a concurrent check owns or has refreshed the state
+  [ -L "$STATE" ] && exit 1
+  umask 077
+  lock=$STATE/check.lock
+  mkdir "$lock" 2>/dev/null || exit 1
+  trap 'rmdir "$lock" 2>/dev/null' EXIT
+  trap 'exit 1' HUP INT TERM
+  [ "$(st checked)" = "$1" ] && [ "$(st newest)" = "$2" ] || exit 0
+  t=$(mktemp "$STATE/check.XXXXXX" 2>/dev/null) || exit 1
+  if printf 'checked=%s\nnewest=%s\ndeclined=%s\n' "$1" "$2" "$1" > "$t" 2>/dev/null && mv -f "$t" "$STATE/check" 2>/dev/null; then exit 0; fi
+  rm -f "$t" 2>/dev/null; exit 1
+)
 
 kind=${1-}; [ $# -gt 0 ] && shift
 # Only the clone at ~/.rigorkit checks and notifies (a development clone does nothing).
@@ -78,8 +83,10 @@ digits "$checked" || checked=
 digits "$declined" || declined=
 valid "$newest" || newest=
 
+due=0
 if [ "$check" -eq 1 ]; then
   if [ -z "$checked" ] || [ "$checked" -gt "$now" ] || [ $((now - checked)) -ge $((days * DAY)) ]; then
+    due=1
     # SIGHUP ignored before the fork, so the detached check inherits it: when this short-lived process
     # (often a session leader in a fresh terminal) exits, the hangup must not kill the check (INV-5).
     trap '' HUP
@@ -110,5 +117,6 @@ read -r answer || answer=
 case $answer in
   [yY]|[yY][eE][sS]) exec "$clone/bin/rigorkit" update ;;
 esac
-[ -n "$checked" ] && write_state "$checked" "$newest" "$checked"
+# Let a due check finish without competing with a decline for the older snapshot.
+[ "$due" -eq 0 ] && [ -n "$checked" ] && record_decline "$checked" "$newest"
 exit 0
