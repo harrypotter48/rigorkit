@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2
+Global rules: unchanged
+New packs: none
+
+- `git-compact diff` preserves the Git index timestamp in its private copy so rapid, same-size edits still appear in the diff.
+
 ## 0.8.1
 Global rules: changed
 New packs: none
