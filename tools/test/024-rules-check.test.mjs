@@ -355,3 +355,82 @@ test('024: RF-13.E1 no pack grew against the content ratchet baseline', () => {
   const result = spawnSync('node', ['tools/measure-content.mjs', '--root', '.', '--baseline', 'specs/archive/010-update/baseline.txt'], { cwd: repo, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+// AMEND-024-B: tests for the defects found by the independent review of 024-reviewers-devbooster.
+test('024: AMEND-024-B RF-5.E1 a caller in a subdirectory still finds the rules of the repository root', (t) => {
+  const dir = project(t);
+  const sub = path.join(dir, 'sub', 'pkg');
+  mkdirSync(sub, { recursive: true });
+  const r = withEngine(t, { cwd: dir });
+  const engine = fakeEngine(t);
+  const inSub = run(sub, [], { PATH: `${engine.bin}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin:${path.dirname(process.execPath)}`, FAKE_OUT: report([]), FAKE_ERR: '', FAKE_STATUS: '0', FAKE_ARGS: engine.args });
+  assert.equal(r.status, 0);
+  assert.equal(inSub.status, 0);
+  assert.match(inSub.out, /Summary: 0 blocker/);
+});
+
+test('024: AMEND-024-B RF-6.E1 a multi-line engine error ends cleanly without an escaped newline', (t) => {
+  const r = withEngine(t, { out: '', err: 'bad config\nline2\n', status: 2 });
+  assert.equal((r.out + r.err).trim(), 'rules-check: bad config');
+  assert.doesNotMatch(r.out + r.err, /\\u000a/);
+});
+
+test('024: AMEND-024-B RF-6.E1 an engine error whose first line is blank shows the first line with text', (t) => {
+  const r = withEngine(t, { out: '', err: '\nreal reason\n', status: 2 });
+  assert.equal((r.out + r.err).trim(), 'rules-check: real reason');
+});
+
+test('024: AMEND-024-B RF-4.F1 without HOME a clean run still works and never reports a blocker', (t) => {
+  const engine = fakeEngine(t);
+  const dir = project(t);
+  const result = spawnSync('bash', [SCRIPT], {
+    cwd: dir, encoding: 'utf8',
+    env: { PATH: `${engine.bin}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin:${path.dirname(process.execPath)}`, FAKE_OUT: report([]), FAKE_ERR: '', FAKE_STATUS: '0', FAKE_ARGS: engine.args },
+  });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Summary: 0 blocker/);
+});
+
+test('024: AMEND-024-B RF-3.F1 a finding without a line or a message is invalid output with exit 2', (t) => {
+  for (const bad of [{ rule: 'r', severity: 'blocker', file: 'f', message: 'm' }, { rule: 'r', severity: 'blocker', file: 'f', line: 1 }]) {
+    const r = withEngine(t, { out: JSON.stringify({ schema: 1, findings: [bad], summary: {} }), status: 1 });
+    assert.equal(r.status, 2);
+    assert.match(r.out + r.err, /not valid/);
+    assert.doesNotMatch(r.out + r.err, /undefined/);
+  }
+});
+
+test('024: AMEND-024-B RF-3.F1 an inherited property name is not a severity', (t) => {
+  const r = withEngine(t, { out: report([finding({ severity: 'toString' })]), status: 0 });
+  assert.equal(r.status, 2);
+  assert.match(r.out + r.err, /not valid/);
+});
+
+test('024: AMEND-024-B RF-4.H1 the exit status is printed so the reviewer can read it', (t) => {
+  assert.match(withEngine(t, { out: report([finding({ introduced: true })]), status: 1 }).out, /\nExit: 1\n$/);
+  assert.match(withEngine(t).out, /\nExit: 0\n$/);
+});
+
+test('024: AMEND-024-B RF-1.F1 sdd-implement states that an unavailable check never blocks, next to its rule that a missing checker blocks', () => {
+  assert.match(callerLine('sdd-implement'), /never blocks/i);
+});
+
+test('024: AMEND-024-B RF-7.F1 the reviewers read the Exit line and treat an unflagged blocker as introduced in review', () => {
+  for (const file of Object.values(reviewers)) {
+    const text = read(file);
+    assert.match(text, /`Exit: 1`/);
+    assert.match(text, /no pre-existing flag/i);
+    assert.match(text, /audit all are pre-existing/i);
+  }
+});
+
+test('024: AMEND-024-B RF-10.E1 the architecture reviewer still lists mechanical findings when it finds no layers', () => {
+  assert.match(read(reviewers.architecture), /still list the mechanical findings/i);
+});
+
+test('024: AMEND-024-B RF-12.F1 the skill descriptions no longer promise the removed conventions', () => {
+  const front = read('packs/frontend/skills/frontend-structure/SKILL.md').split('\n')[2];
+  assert.doesNotMatch(front, /suffix|barrel|nombro/i);
+  const arch = read('packs/architecture/skills/architecture-boundaries/SKILL.md').split('\n')[2];
+  assert.doesNotMatch(arch, /dependencies/i);
+});
