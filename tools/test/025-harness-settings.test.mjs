@@ -230,9 +230,9 @@ test('025: RF-3.E1 the global scope is refused and nothing is written', (t) => {
   assert.equal(existsSync(path.join(s.h.HOME, '.claude/settings.json')), false);
 });
 
-test('025: RF-3.F1 without the Claude Code agent the option is refused and nothing is written', (t) => {
+test('025: RF-3.F1 without an agent that has a harness the option is refused and nothing is written', (t) => {
   const s = setup(t);
-  const r = s.install(['--harness', '--agent', 'codex', '--project', s.project]);
+  const r = s.install(['--harness', '--agent', 'cursor', '--project', s.project]);
   assert.notEqual(r.status, 0);
   assert.match(r.out, /^error: .*claude/m);
   assert.equal(existsSync(settingsPath(s.project)), false);
