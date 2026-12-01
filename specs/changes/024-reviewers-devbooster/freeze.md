@@ -15,3 +15,8 @@
 - SHA-256 after the amendment: `6e88494e68ac78fc470e12467005c3274dd02196305228b1e64967b2914b12c5`, equal in the index and the working tree.
 
 Immutable for the rest of the change; a further amendment needs a new owner-approved test(amend).
+
+## Amendment AMEND-024-B — owner-approved 2026-12-01 ("Sí, AMEND-024-B")
+- Commit `489269d` (`test(amend): 024-reviewers-devbooster AMEND-024-B tests for the review fixes`).
+- Reason: 11 tests for the defects the independent review found and the agent fixed in non-test files (subdirectory, error line, HOME, strict fields, the `Exit:` line, reviewer, caller and skill text). Appended only: no line of the earlier file was removed or changed.
+- SHA-256 after the amendment: `e4c47cf29d47f38b9d5b162004465986a96729aab6557bc30085ca1049b81246`.

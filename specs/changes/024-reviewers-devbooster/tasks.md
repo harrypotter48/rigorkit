@@ -1,12 +1,12 @@
 # Tasks — 024-reviewers-devbooster
 ## Resume state
-Stage: Verify · Approvals: spec approved 2026-11-30; plan, blocks and the RF-13/NFR-2 amendment approved 2026-12-01; AMEND-024-A approved 2026-12-01.
+Stage: Verify · Approvals: spec approved 2026-11-30; plan, blocks and the RF-13/NFR-2 amendment approved 2026-12-01; AMEND-024-A and AMEND-024-B approved 2026-12-01.
 Authorized blocks: B1-B5 · Current block: none · Current task: none (B1-B5 built).
-Pending/blockers: independent review result and owner acceptance · Next step: sdd-verify.
-Review stations: none yet · Approval decision: pending.
+Pending/blockers: owner acceptance of the slice · Next step: owner acceptance, then sdd-archive.
+Review stations: independent read-only review done, findings fixed or deferred (spec Delivery evidence) · Approval decision: pending owner acceptance.
 References: specs/changes/024-reviewers-devbooster/spec.md, plan.md; base `origin/main` f2a972d.
 Dependencies checked: reviewers and skills only read by callers `sdd-implement` and `sdd-verify`; `tools/test/010-repo-checks.test.mjs`.
-Freeze: see freeze.md (red `6c465cb`, amendment `c90ee00`).
+Freeze: see freeze.md (red `6c465cb`, amendments `c90ee00` and `489269d`).
 
 ## Functional blocks
 ### B1 — Entry point script (RF-3, RF-4, RF-5, RF-6)
