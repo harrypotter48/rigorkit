@@ -218,4 +218,8 @@ In a project installed with the option, an agent that ends a turn with a blocker
 - The risk of one large story is recorded here: a failing block holds the whole acceptance; blocks are built and verified one at a time to limit it.
 
 ## Delivery evidence
-Pending.
+- Base `07ccc95` (close of 024); test(red) `18071fc` (70 tests). AMEND-025-A `2870f42` (owner-approved 2026-12-01): the 021 fixture lists the new `help install` lines and 17 tests were added in `025-harness-review.test.mjs`; no original assertion changed. Hash boundary in freeze.md (the constitution declares no Test paths).
+- Implementation: B1 `277f8db`, B2 `584a174`, B3 and B4 `cb6f714`, B5 `c12acde`. Independent review (read-only agent): 3 high, 6 medium and several low findings, each verified with a probe and fixed in `de74fdc`.
+- Full suite `node --test tools/test/*.test.mjs`: 848 tests, 844 pass, 0 fail, 2 skipped. `check-branch-trace --base 07ccc95`: PASS. `check-scenarios --strict`: 72 scenarios. Content ratchet: no pack grew. `generate-man --check`: PASS. `install.sh --dry-run` in `--project` and `--global`: wrote nothing.
+- Not run: manual demo with real Claude Code (the `systemMessage` display on Stop and the workspace trust prompt are unverified).
+- Known limits: refusals steer, they are not a security boundary (aliases, `echo "git push" | sh`, `ssh host git push` escape); `.bak` is kept only for the first write; settings with BOM, comments or empty content are refused; `npm run test:unit` is not refused. Owner decision open: RF-12.F1 (a spec with no status line blocks vs only informs).
