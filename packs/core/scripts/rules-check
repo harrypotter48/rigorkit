@@ -20,11 +20,13 @@ esac
 # RF-5.F1: a project that is not a Git work tree.
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || stop 'not a Git repository'
 # RF-5.E1: no tracked rules file.
-[[ -n $(git ls-files -- .devbooster/config.yaml '*/.devbooster/config.yaml' 2>/dev/null | head -n 1) ]] || stop 'project has no mechanical rules'
+# The pathspecs are resolved from the work tree root so a caller in a subdirectory gets the same answer.
+top=$(git rev-parse --show-toplevel 2>/dev/null) || stop 'not a Git repository'
+[[ -n $(git -C "$top" ls-files -- .devbooster/config.yaml '*/.devbooster/config.yaml' 2>/dev/null | head -n 1) ]] || stop 'project has no mechanical rules'
 
 # RF-5.H1: the engine, found like code-context and git-compact do (INV-6: never named in the output).
 engine=
-for candidate in "$HOME/.dev-productivity-suite/bin/devbooster" devbooster; do
+for candidate in "${HOME:-/nonexistent}/.dev-productivity-suite/bin/devbooster" devbooster; do
   if command -v "$candidate" >/dev/null 2>&1 \
     && [[ $("$candidate" supports check 2>/dev/null) == devbooster-supports-v1 ]]; then
     engine=$candidate
@@ -48,7 +50,7 @@ status=$?
 
 # RF-6: anything but 0 or 1 is a tool error; its first line only, escaped (INV-5).
 if [[ $status -ne 0 && $status -ne 1 ]]; then
-  line=$(head -n 1 "$err" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(s.replace(/[\u0000-\u001f\u007f]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"))))')
+  line=$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=s.split(/\r?\n/).find(x=>x.trim()!=="")||"";process.stdout.write(l.replace(/[\u0000-\u001f\u007f]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0")))})' <"$err")
   [[ -n $line ]] || line="rule engine ended with status $status"
   stop "$line"
 fi
@@ -63,7 +65,7 @@ if (!report || !Array.isArray(report.findings)) process.exit(3);
 const count = { blocker: 0, warn: 0, info: 0 };
 const lines = [];
 for (const f of report.findings) {
-  if (!f || typeof f.rule !== "string" || typeof f.file !== "string" || !(f.severity in count)) process.exit(3);
+  if (!f || typeof f.rule !== "string" || typeof f.file !== "string" || typeof f.message !== "string" || !Number.isInteger(f.line) || !Object.hasOwn(count, f.severity)) process.exit(3);
   count[f.severity] += 1;
   const flag = f.introduced === true ? " introduced" : f.introduced === false ? " pre-existing" : "";
   lines.push(`${esc(f.severity)} ${esc(f.rule)} ${esc(f.file)}:${esc(f.line)} ${esc(f.message)}${flag}`);
@@ -72,4 +74,6 @@ process.stdout.write(lines.map((l) => l + "\n").join("") + `Summary: ${count.blo
 ' "$out"
 formatted=$?
 [[ $formatted -eq 0 ]] || stop 'rule engine output was not valid'
+# The caller passes the exit status on to the reviewer (an exit 1 with no listed blocker is never clean).
+printf 'Exit: %s\n' "$status"
 exit "$status"
