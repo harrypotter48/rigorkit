@@ -114,25 +114,42 @@ esac
 [ "$SCOPE" = "global" ] && BASE="$HOME" || BASE="$(cd "$DEST" && pwd)"
 MARKER="$BASE/.rigorkit-version"
 
-# --- 025: the opt-in Claude Code harness (hooks in the project's .claude/settings.json) ---------------
+# --- 025, 026: the opt-in harness (Claude Code hooks, Codex hooks, OpenCode deny rules) --------------
+harness_agents() { # the selected agents that have a harness, comma separated
+  local a out=""
+  for a in claude codex opencode; do case ",$AGENTS," in *",$a,"*) out="${out:+$out,}$a" ;; esac; done
+  echo "$out"
+}
+harness_notes() { # fixed texts printed after a harness install (RF-3, RF-8, RF-9)
+  case ",$AGENTS," in *",cursor,"*) say "cursor: no harness" ;; esac
+  case ",$1," in *",codex,"*)
+    say "codex: project hooks load only for a trusted project; review them in /hooks (a later change of the hooks needs a new review)"
+    if [ -f "$BASE/.codex/config.toml" ] && grep -q '^[[:space:]]*\[hooks' "$BASE/.codex/config.toml" 2>/dev/null; then
+      say "codex: .codex/config.toml also has [hooks]; Codex will load both"
+    fi ;;
+  esac
+  case ",$1," in *",opencode,"*) say "opencode: not enforced by OpenCode: the end-of-turn check, tool steering and the --no-verify exception" ;; esac
+}
 run_harness() {
-  local mode=apply extra=()
+  local mode=apply extra=() agents
+  agents="$(harness_agents)"
   [ "$UNHARNESS" -eq 0 ] || mode=remove
   [ "$DRY" -eq 0 ] || extra=(--dry-run)
-  node "$ROOT/lib/harness-settings.mjs" "$mode" --project "$BASE" ${extra[@]+"${extra[@]}"} || exit 1
+  node "$ROOT/lib/harness-settings.mjs" "$mode" --project "$BASE" --agents "$agents" ${extra[@]+"${extra[@]}"} || exit 1
+  [ "$HARNESS" -eq 0 ] || harness_notes "$agents"
 }
 if [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ]; then
   [ "$HARNESS" -eq 0 ] || [ "$UNHARNESS" -eq 0 ] || die "--harness and --uninstall-harness cannot be combined"
   [ "$SCOPE_GIVEN" = project ] || die "--harness needs --project <dir>: the harness is written only into a project"
-  case ",$AGENTS," in *",claude,"*) ;; *) die "--harness needs the claude agent (--agent claude)" ;; esac
+  [ -n "$(harness_agents)" ] || die "--harness needs one of the agents claude, codex or opencode (--agent claude, codex or opencode)"
   command -v node >/dev/null 2>&1 || die "--harness needs node (it edits a JSON file)"
   [ "$UNINSTALL" -eq 0 ] || die "--harness cannot be combined with --uninstall-rules"
   if [ -z "$PACKS" ]; then
     [ "$WITH_DEVBOOSTER" -eq 0 ] || die "--harness without --pack cannot be combined with --with-devbooster"
     run_harness; exit 0   # harness only: no skills, agents or record
   fi
-  # with packs: refuse before anything is written when the settings cannot be used (RF-3)
-  if [ "$HARNESS" -eq 1 ]; then node "$ROOT/lib/harness-settings.mjs" apply --project "$BASE" --dry-run >/dev/null || exit 1; fi
+  # with packs: refuse before anything is written when a harness file cannot be used (RF-3, RF-8)
+  if [ "$HARNESS" -eq 1 ]; then node "$ROOT/lib/harness-settings.mjs" apply --project "$BASE" --agents "$(harness_agents)" --dry-run >/dev/null || exit 1; fi
 fi
 scan_custom
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT   # temp files only here, always removed (Q10)
