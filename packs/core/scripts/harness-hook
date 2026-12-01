@@ -8,6 +8,7 @@
 // CommonJS on purpose: the file has no extension, so older Node versions must not need module detection.
 'use strict';
 const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 
@@ -85,8 +86,9 @@ function parseShell(src, start = 0, closer = '') {
       let j = i + 2;
       if (src[j] === '-') j += 1;
       while (src[j] === ' ' || src[j] === '\t') j += 1;
-      let delim = '';
+      let delim = ''; let quotedDelim = false;
       if (src[j] === "'" || src[j] === '"') {
+        quotedDelim = true;
         const q = src[j]; const close = src.indexOf(q, j + 1);
         delim = src.slice(j + 1, close === -1 ? src.length : close); j = (close === -1 ? src.length : close) + 1;
       } else {
@@ -94,19 +96,29 @@ function parseShell(src, start = 0, closer = '') {
       }
       const nl = src.indexOf('\n', j);
       if (nl !== -1 && delim) {
-        const lines = src.slice(nl + 1).split('\n');
-        let used = 0; const body = [];
-        for (const line of lines) {
-          if (line.replace(/^\t+/, '') === delim) break;
-          body.push(line); used += line.length + 1;
+        // scan the body line by line by index (never slicing the rest of the input again)
+        let pos = nl + 1; const body = []; let endLine = -1;
+        while (pos <= src.length) {
+          let eol = src.indexOf('\n', pos); if (eol === -1) eol = src.length;
+          const line = src.slice(pos, eol);
+          if (line.replace(/^\t+/, '') === delim) { endLine = eol; break; }
+          body.push(line);
+          if (eol >= src.length) break;
+          pos = eol + 1;
         }
         heredocValue = body.join('\n');
-        const resume = nl + 1 + used + delim.length + 1 + (src.slice(nl + 1 + used).startsWith('\t') ? 0 : 0);
-        skip = { at: nl, resume: Math.min(src.length, resume) };
-        // the line break that ends the delimiter line is kept so the caller sees a separator
-        if (skip.resume > 0 && src[skip.resume - 1] === '\n') skip.resume -= 1;
+        // an unquoted delimiter lets the body run $( ) and backticks
+        if (!quotedDelim) {
+          const text = heredocValue;
+          for (let k = text.indexOf('$('); k !== -1; k = text.indexOf('$(', k + 2)) commands.push(...parseShell(text, k + 2, ')').commands);
+        }
+        skip = { at: nl, resume: endLine === -1 ? src.length : endLine };
       }
       i = j; continue;
+    }
+    if (c === '#' && !has) {
+      const nl = src.indexOf('\n', i);
+      i = nl === -1 ? src.length : nl; continue;   // a comment runs to the end of the line
     }
     if (c === ' ' || c === '\t') { pushWord(); i += 1; continue; }
     if (c === '\n' || c === ';' || c === '(' || c === ')') { nextAfterPipe = false; pushCommand(); i += 1; continue; }
@@ -130,20 +142,55 @@ const REFUSALS = {
   gitRead: "rigorkit: use 'rigorkit script git-compact <log|diff|status>' instead of a raw git read.",
   search: "rigorkit: use 'rigorkit script code-context find <symbol> [path]' instead of a recursive search.",
 };
-const WRAPPERS = new Set(['env', 'sudo', 'time', 'command', 'nohup', 'exec', 'nice']);
+const KEYWORDS = new Set(['{', '!', 'if', 'then', 'else', 'elif', 'do', 'while', 'until']);
+const WRAPPER_VALUES = { env: ['-u', '-C', '-S'], sudo: ['-u', '-g', '-h', '-p', '-r', '-t', '-C', '-D'], nice: ['-n'], xargs: ['-n', '-I', '-P', '-L', '-s', '-d', '-E', '-a'], timeout: ['-s', '-k'] };
 const SCRIPT_RUNNERS = new Set(['npx', 'bunx']);
+const RUNNERS = ['jest', 'vitest', 'pytest'];
+
+// Strips env assignments, shell keywords and command wrappers (with their options) from the front of a command.
+function bare(words) {
+  let w = words;
+  for (let guard = 0; guard < 20 && w.length > 0; guard += 1) {
+    const head = path.basename(w[0]);
+    if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(w[0]) || KEYWORDS.has(w[0]) || head === 'command' || head === 'nohup' || head === 'exec' || head === 'time') { w = w.slice(1); continue; }
+    if (head in WRAPPER_VALUES) {
+      let i = 1;
+      while (i < w.length && (w[i].startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(w[i]) || (head === 'timeout' && /^[0-9.]+[smhd]?$/.test(w[i])))) {
+        i += WRAPPER_VALUES[head].includes(w[i]) ? 2 : 1;
+      }
+      w = w.slice(i); continue;
+    }
+    break;
+  }
+  return w;
+}
 
 function judge(command, depth = 0) {
-  let words = command.words;
-  while (words.length > 0 && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0]) || WRAPPERS.has(words[0]))) words = words.slice(1);
+  const words = bare(command.words);
   if (words.length === 0) return null;
   const head = path.basename(words[0]);
-  if (head === 'rigorkit' && words[1] === 'script') return null; // RF-18: the inner command is not judged
+  if (head === 'rigorkit' && words[1] === 'script') {
+    // RF-18: the inner command of a rigorkit tool is not steered, but the git rules still apply to it
+    const inner = bare(words.slice(3));
+    return inner.length > 0 && path.basename(inner[0]) === 'git' ? judgeGit(inner) : null;
+  }
   if (depth < 3 && (head === 'sh' || head === 'bash' || head === 'zsh')) {
-    const at = words.indexOf('-c');
+    const at = words.findIndex((w, i) => i > 0 && /^-[A-Za-z]*c[A-Za-z]*$/.test(w));
     if (at !== -1 && words[at + 1] !== undefined) return judgeAll(parseShell(words[at + 1]).commands, depth + 1);
   }
   if (depth < 3 && head === 'eval') return judgeAll(parseShell(words.slice(1).join(' ')).commands, depth + 1);
+  if (depth < 3 && head === 'xargs') {
+    // `xargs git push`: the command that follows the options of xargs
+    const inner = bare(words);
+    return inner === words ? null : judge({ words: inner, afterPipe: false }, depth + 1);
+  }
+  if (depth < 3 && head === 'find') {
+    const at = words.findIndex((w) => w === '-exec' || w === '-execdir' || w === '-ok' || w === '-okdir');
+    if (at !== -1) {
+      const end = words.findIndex((w, i) => i > at && (w === ';' || w === '+' || w === '\\;'));
+      return judge({ words: words.slice(at + 1, end === -1 ? words.length : end), afterPipe: false }, depth + 1);
+    }
+  }
   if (head === 'git') return judgeGit(words);
   return judgeTool(head, words, command.afterPipe);
 }
@@ -151,11 +198,13 @@ const judgeAll = (commands, depth = 0) => { for (const command of commands) { co
 
 function judgeGit(words) {
   let i = 1;
-  while (i < words.length && words[i].startsWith('-')) i += ['-C', '-c', '--git-dir', '--work-tree', '--namespace'].includes(words[i]) ? 2 : 1;
+  while (i < words.length && words[i].startsWith('-')) i += ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env', '--super-prefix', '--exec-path'].includes(words[i]) ? 2 : 1;
   const sub = words[i];
   if (sub === 'push' || sub === 'merge' || sub === 'stash') return REFUSALS.git;
   if (sub === 'log' || sub === 'diff' || sub === 'status') return REFUSALS.gitRead;
-  if (sub === 'commit' && words.some((w) => w === '--no-verify')) {
+  // -n is the short form of --no-verify, alone or inside a cluster such as -anm (a cluster stops at -m, whose value may contain an n)
+  const noVerify = (w) => w === '--no-verify' || (/^-[A-Za-z]+$/.test(w) && w.slice(1).split('m')[0].includes('n'));
+  if (sub === 'commit' && words.slice(i + 1).some(noVerify)) {
     let message = '';
     for (let j = i + 1; j < words.length; j += 1) {
       if (words[j] === '-m' || words[j] === '--message') { message = words[j + 1] ?? ''; break; }
@@ -166,25 +215,33 @@ function judgeGit(words) {
   return null;
 }
 
+const PM_VALUES = ['--filter', '-F', '--dir', '-C', '--cwd', '-w', '--workspace', '--prefix', '--workspaces-root', '-r'];
 function judgeTool(head, words, afterPipe) {
   const rest = words.slice(1);
-  if (['jest', 'vitest', 'pytest'].includes(head)) return REFUSALS.test;
+  if (RUNNERS.includes(head)) return REFUSALS.test;
   if (head === 'tsc' || head === 'eslint') return REFUSALS.build;
   if (SCRIPT_RUNNERS.has(head)) {
     const tool = rest.find((w) => !w.startsWith('-'));
-    if (['jest', 'vitest', 'pytest'].includes(tool)) return REFUSALS.test;
+    if (RUNNERS.includes(tool)) return REFUSALS.test;
     if (tool === 'tsc' || tool === 'eslint') return REFUSALS.build;
     return null;
   }
   if (head === 'node' && rest.includes('--test')) return REFUSALS.test;
+  if (head === 'deno' && rest[0] === 'test') return REFUSALS.test;
+  if ((head === 'python' || head === 'python3') && rest[0] === '-m' && rest[1] === 'pytest') return REFUSALS.test;
   if ((head === 'go' || head === 'cargo') && rest[0] === 'test') return REFUSALS.test;
   if (head === 'next' && rest[0] === 'build') return REFUSALS.build;
   if (['yarn', 'npm', 'pnpm', 'bun'].includes(head)) {
-    let args = rest.filter((w) => !w.startsWith('-'));
+    // skip the options of the package manager and their values, then `workspace <name>`, `run`, `exec` and `dlx`
+    let args = [];
+    for (let i = 0; i < rest.length; i += 1) {
+      if (rest[i].startsWith('-')) { if (PM_VALUES.includes(rest[i])) i += 1; continue; }
+      args.push(rest[i]);
+    }
     if (args[0] === 'workspace') args = args.slice(2);
-    if (args[0] === 'run' || args[0] === 'run-script') args = args.slice(1);
-    if (args[0] === 'test') return REFUSALS.test;
-    if (['build', 'lint', 'typecheck', 'tsc'].includes(args[0])) return REFUSALS.build;
+    if (args[0] === 'run' || args[0] === 'run-script' || args[0] === 'exec' || args[0] === 'dlx') args = args.slice(1);
+    if (args[0] === 'test' || args[0] === 't' || RUNNERS.includes(args[0])) return REFUSALS.test;
+    if (['build', 'lint', 'typecheck', 'tsc', 'eslint'].includes(args[0])) return REFUSALS.build;
     return null;
   }
   if (head === 'rg' && !afterPipe) return REFUSALS.search;
@@ -210,20 +267,21 @@ function pretool() {
 const MAX_RETRIES = 3;
 
 function counterFile(sessionId) {
-  const session = typeof sessionId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(sessionId) ? sessionId : 'session';
+  const session = typeof sessionId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(sessionId) ? sessionId : `h-${createHash('sha1').update(String(sessionId)).digest('hex').slice(0, 24)}`;
   const dir = path.join(process.env.TMPDIR || '/tmp', `rigorkit-harness-${process.getuid?.() ?? 'u'}`);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   return path.join(dir, `${session}.count`);
 }
 function readCount(file) {
   if (!existsSync(file)) return 0;
+  if (Date.now() - statSync(file).mtimeMs > 6 * 3600 * 1000) return 0;   // a count left by an old session is not this one's
   const value = Number.parseInt(readFileSync(file, 'utf8'), 10);
   if (!Number.isInteger(value) || value < 0) throw new Error('unreadable counter');
   return value;
 }
 
 function runScript(name, args, cwd) {
-  return spawnSync('bash', [path.join(here, name), ...args], { cwd, encoding: 'utf8', env: process.env, timeout: 100000 });
+  return spawnSync('bash', [path.join(here, name), ...args], { cwd, encoding: 'utf8', env: process.env, timeout: name === 'rules-check' ? 80000 : 20000, maxBuffer: 64 * 1024 * 1024 });
 }
 
 function activeChanges(cwd) {
@@ -232,13 +290,15 @@ function activeChanges(cwd) {
   return readdirSync(dir).filter((name) => { try { return statSync(path.join(dir, name)).isDirectory(); } catch { return false; } }).sort();
 }
 
-// The header blockquote (or a `Status:` / `Estado:` line) in the first lines of a spec says whether it is approved, in English or
-// Spanish; a header that says draft, or no header at all, is not approved.
+// The header blockquote (or a `Status:` / `Estado:` line) in the first lines of a spec says where it stands, in English or Spanish.
+// Not approved means: no header, or one that says draft, proposed, clarifying or their Spanish forms. Any later state
+// (approved, implemented, validated, delivered...) is past approval.
 function specApproved(spec) {
   const head = spec.split('\n').slice(0, 8).map((l) => l.trim()).filter((l) => l.startsWith('>') || /^(Status|Estado)\s*:/i.test(l));
   if (head.length === 0) return false;
   const text = head.join(' ');
-  return /\b(approved|aprobad[oa])\b/i.test(text) && !/(status|estado)\s*:\s*(draft|borrador)\b/i.test(text);
+  if (/\b(approved|aprobad[oa])\b/i.test(text)) return !/(status|estado)\s*:\s*(draft|borrador)\b/i.test(text);
+  return !/(status|estado)\s*:\s*(draft|borrador|proposed|propuest[oa]|clarif\w*|pending approval|pendiente)/i.test(text) && /(status|estado)\s*:/i.test(text);
 }
 
 function stop() {
@@ -251,7 +311,12 @@ function stop() {
   // RF-7, RF-9, RF-10: the full check, no base.
   const check = runScript('rules-check', [], cwd);
   const stdout = (check.stdout ?? '').trim();
-  if (check.status === 1) reasons.push(`rules-check found blockers:\n${stdout}`);
+  if (check.status === 1) {
+    // a very long list is cut: the first findings, then the counts
+    const all = stdout.split('\n');
+    const shown = all.length > 60 ? [...all.slice(0, 58), `... ${all.length - 60} more findings`, ...all.slice(-2)] : all;
+    reasons.push(`rules-check found blockers:\n${shown.join('\n')}`);
+  }
   else if (check.status === 2 || check.status === null) {
     const line = (check.stderr ?? '').split('\n').find((l) => l.trim()) ?? 'rules-check: could not run';
     info.push(oneLine(line));
@@ -294,7 +359,7 @@ function stop() {
     return 0;
   }
   if (count >= MAX_RETRIES) {
-    try { writeFileSync(file, '0'); } catch { /* best effort */ }
+    // the count stays at the limit: three blocks per session while the blockers stand; a clean run resets it
     const first = reasons.join('\n').split('\n').slice(0, 6).join('\n');
     process.stdout.write(`${JSON.stringify({ systemMessage: `blockers remain after ${MAX_RETRIES} retries:\n${first}` })}\n`);
     return 0;

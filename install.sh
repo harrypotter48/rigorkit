@@ -126,7 +126,13 @@ if [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ]; then
   [ "$SCOPE_GIVEN" = project ] || die "--harness needs --project <dir>: the harness is written only into a project"
   case ",$AGENTS," in *",claude,"*) ;; *) die "--harness needs the claude agent (--agent claude)" ;; esac
   command -v node >/dev/null 2>&1 || die "--harness needs node (it edits a JSON file)"
-  if [ -z "$PACKS" ]; then run_harness; exit 0; fi   # harness only: no skills, agents or record
+  [ "$UNINSTALL" -eq 0 ] || die "--harness cannot be combined with --uninstall-rules"
+  if [ -z "$PACKS" ]; then
+    [ "$WITH_DEVBOOSTER" -eq 0 ] || die "--harness without --pack cannot be combined with --with-devbooster"
+    run_harness; exit 0   # harness only: no skills, agents or record
+  fi
+  # with packs: refuse before anything is written when the settings cannot be used (RF-3)
+  if [ "$HARNESS" -eq 1 ]; then node "$ROOT/lib/harness-settings.mjs" apply --project "$BASE" --dry-run >/dev/null || exit 1; fi
 fi
 scan_custom
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT   # temp files only here, always removed (Q10)
