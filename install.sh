@@ -21,7 +21,7 @@ RULES_ONLY_SUPPORTED=1
 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 . "$ROOT/lib/output.sh"   # 021: source only the running installer, including staged-data previews
-PACKS=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; WITH_DEVBOOSTER=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""
+PACKS=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; WITH_DEVBOOSTER=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""; HARNESS=0; UNHARNESS=0
 MODELS="${RIGORKIT_MODELS:-$HOME/.config/rigorkit/models}"
 CUSTOM="$HOME/.rigorkit/custom"
 RENDER_ROOT="${RK_RENDER_ROOT:-$ROOT}"   # internal: rigorkit update stages an install that names the real clone
@@ -80,6 +80,8 @@ while [ $# -gt 0 ]; do
     --dry-run) DRY=1; shift ;;
     --with-devbooster) WITH_DEVBOOSTER=1; shift ;;
     --uninstall-rules) UNINSTALL=1; SCOPE="global"; shift ;;
+    --harness) HARNESS=1; shift ;;
+    --uninstall-harness) UNHARNESS=1; shift ;;
     --version) echo "$VERSION"; exit 0 ;;
     --list)
       echo "rigorkit $VERSION (local)" | rk_present heading
@@ -102,7 +104,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$RULES_ONLY" -eq 0 ] || [ "$SCOPE_GIVEN" = global ] || die "--rules-only needs --global (rules install only in the global scope)"
-[ -n "$PACKS" ] || [ "$UNINSTALL" -eq 1 ] || usage 1
+[ -n "$PACKS" ] || [ "$UNINSTALL" -eq 1 ] || [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ] || usage 1
 case ",$PACKS," in
   ",all,") scan_custom; PACKS="$(all_packs | paste -sd, -)" ;;
   *",all,"*) die "--pack all cannot be combined with other packs" ;;
@@ -111,6 +113,21 @@ esac
 [ "$SCOPE" = "global" ] || [ -d "$DEST" ] || die "project dir not found: $DEST"
 [ "$SCOPE" = "global" ] && BASE="$HOME" || BASE="$(cd "$DEST" && pwd)"
 MARKER="$BASE/.rigorkit-version"
+
+# --- 025: the opt-in Claude Code harness (hooks in the project's .claude/settings.json) ---------------
+run_harness() {
+  local mode=apply extra=()
+  [ "$UNHARNESS" -eq 0 ] || mode=remove
+  [ "$DRY" -eq 0 ] || extra=(--dry-run)
+  node "$ROOT/lib/harness-settings.mjs" "$mode" --project "$BASE" ${extra[@]+"${extra[@]}"} || exit 1
+}
+if [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ]; then
+  [ "$HARNESS" -eq 0 ] || [ "$UNHARNESS" -eq 0 ] || die "--harness and --uninstall-harness cannot be combined"
+  [ "$SCOPE_GIVEN" = project ] || die "--harness needs --project <dir>: the harness is written only into a project"
+  case ",$AGENTS," in *",claude,"*) ;; *) die "--harness needs the claude agent (--agent claude)" ;; esac
+  command -v node >/dev/null 2>&1 || die "--harness needs node (it edits a JSON file)"
+  if [ -z "$PACKS" ]; then run_harness; exit 0; fi   # harness only: no skills, agents or record
+fi
 scan_custom
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT   # temp files only here, always removed (Q10)
 
@@ -509,6 +526,8 @@ for pack in $(echo "$PACKS" | tr ',' ' '); do
 done
 
 rec_write
+
+if [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ]; then run_harness; fi
 
 if [ "$WITH_DEVBOOSTER" -eq 1 ]; then
   if [ "$DRY" -eq 1 ]; then

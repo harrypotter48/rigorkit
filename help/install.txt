@@ -15,6 +15,10 @@ Options:
   --with-devbooster      Install the pinned optional DevBooster CLI using GitHub SSH
   --rules-only          With --global: install only the pack rules, no skills or agents
   --uninstall-rules     Remove rigorkit rule blocks from the global rule files
+  --harness             With --project and --agent claude: add rigorkit's hooks to .claude/settings.json
+                        (end-of-turn rule check, refused git and tool commands); keeps your own
+                        settings and one .rigorkit.bak backup; node required
+  --uninstall-harness   Remove only the hooks that --harness added
   --version             Print the version of this clone
   --list                List packs and what each one installs
   --help, -h            Show this help
@@ -23,6 +27,7 @@ Examples:
   rigorkit install --pack core,sdd --agent claude --global
   rigorkit install --pack all --agent claude,codex --project ~/code/app --dry-run
   rigorkit install --uninstall-rules --agent claude
+  rigorkit install --harness --agent claude --project ~/code/app --dry-run
 
 Writes:
   <scope>/.claude/skills, <scope>/.agents/skills   skills
