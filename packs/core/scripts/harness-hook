@@ -1,0 +1,320 @@
+#!/usr/bin/env node
+// harness-hook pretool|stop — the two Claude Code hooks that `rigorkit install --harness` writes (change 025).
+//   pretool: refuses git push/merge/stash, --no-verify outside a test(red) commit and raw test, build, git-read and
+//            search commands, naming the rigorkit tool to use (RF-13..RF-18).
+//   stop:    at the end of a turn runs rules-check and the status of the active changes (RF-7..RF-12).
+// Reads the hook JSON on stdin. Never writes in the project (INV-3), never builds a command from the input (INV-4);
+// any internal failure ends with exit 0 (INV-5); dynamic text is printed escaped (INV-7).
+// CommonJS on purpose: the file has no extension, so older Node versions must not need module detection.
+'use strict';
+const { spawnSync } = require('node:child_process');
+const { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } = require('node:fs');
+const path = require('node:path');
+
+const here = __dirname;
+const esc = (value) => String(value).replace(/[\u0000-\u001f\u007f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const oneLine = (value) => esc(value).replace(/\s+/g, ' ').trim();
+
+function readInput() {
+  try { return JSON.parse(readFileSync(0, 'utf8')); } catch { return null; }
+}
+
+// ---------------------------------------------------------------- pretool -----------------------------------------
+// A small shell reader: quotes, escapes, $( ), backticks, ( ), ; & | and newlines, and here-documents.
+// It returns every simple command (nested substitutions included) as a list of words.
+function parseShell(src, start = 0, closer = '') {
+  const commands = [];
+  let words = [];
+  let cur = '';
+  let has = false;
+  let afterPipe = false;
+  let nextAfterPipe = false;
+  let i = start;
+  let skip = null; // { at, resume }: a here-document body to jump over at its first newline
+  let heredocValue = '';
+  const pushWord = () => { if (has) { words.push(cur); cur = ''; has = false; } };
+  const pushCommand = () => {
+    pushWord();
+    if (words.length > 0) commands.push({ words, afterPipe });
+    words = [];
+    afterPipe = nextAfterPipe;
+    nextAfterPipe = false;
+  };
+  const substitution = (from, end) => {
+    const inner = parseShell(src, from, end);
+    commands.push(...inner.commands);
+    if (inner.heredoc) heredocValue = inner.heredoc;
+    return inner;
+  };
+  while (i < src.length) {
+    if (skip && i === skip.at) { i = skip.resume; skip = null; continue; }
+    const c = src[i];
+    if (closer === ')' && c === ')') { pushCommand(); return { commands, end: i + 1, heredoc: heredocValue }; }
+    if (closer === '`' && c === '`') { pushCommand(); return { commands, end: i + 1, heredoc: heredocValue }; }
+    if (c === "'") {
+      const close = src.indexOf("'", i + 1);
+      const stop = close === -1 ? src.length : close;
+      cur += src.slice(i + 1, stop); has = true; i = stop + 1; continue;
+    }
+    if (c === '"') {
+      i += 1; has = true;
+      while (i < src.length && src[i] !== '"') {
+        if (src[i] === '\\') { cur += src[i + 1] ?? ''; i += 2; continue; }
+        if (src[i] === '$' && src[i + 1] === '(') {
+          const inner = substitution(i + 2, ')');
+          cur += inner.heredoc ?? ''; heredocValue = ''; i = inner.end; continue;
+        }
+        if (src[i] === '`') {
+          const inner = substitution(i + 1, '`');
+          cur += inner.heredoc ?? ''; heredocValue = ''; i = inner.end; continue;
+        }
+        cur += src[i]; i += 1;
+      }
+      i += 1; continue;
+    }
+    if (c === '\\') { cur += src[i + 1] ?? ''; has = true; i += 2; continue; }
+    if (c === '$' && src[i + 1] === '(') {
+      const inner = substitution(i + 2, ')');
+      has = true; i = inner.end; continue;
+    }
+    if (c === '`') {
+      const inner = substitution(i + 1, '`');
+      has = true; i = inner.end; continue;
+    }
+    if (c === '<' && src[i + 1] === '<' && src[i + 2] !== '<') {
+      let j = i + 2;
+      if (src[j] === '-') j += 1;
+      while (src[j] === ' ' || src[j] === '\t') j += 1;
+      let delim = '';
+      if (src[j] === "'" || src[j] === '"') {
+        const q = src[j]; const close = src.indexOf(q, j + 1);
+        delim = src.slice(j + 1, close === -1 ? src.length : close); j = (close === -1 ? src.length : close) + 1;
+      } else {
+        while (j < src.length && !/[\s;&|()<>]/.test(src[j])) { delim += src[j]; j += 1; }
+      }
+      const nl = src.indexOf('\n', j);
+      if (nl !== -1 && delim) {
+        const lines = src.slice(nl + 1).split('\n');
+        let used = 0; const body = [];
+        for (const line of lines) {
+          if (line.replace(/^\t+/, '') === delim) break;
+          body.push(line); used += line.length + 1;
+        }
+        heredocValue = body.join('\n');
+        const resume = nl + 1 + used + delim.length + 1 + (src.slice(nl + 1 + used).startsWith('\t') ? 0 : 0);
+        skip = { at: nl, resume: Math.min(src.length, resume) };
+        // the line break that ends the delimiter line is kept so the caller sees a separator
+        if (skip.resume > 0 && src[skip.resume - 1] === '\n') skip.resume -= 1;
+      }
+      i = j; continue;
+    }
+    if (c === ' ' || c === '\t') { pushWord(); i += 1; continue; }
+    if (c === '\n' || c === ';' || c === '(' || c === ')') { nextAfterPipe = false; pushCommand(); i += 1; continue; }
+    if (c === '&' || c === '|') {
+      const double = src[i + 1] === c;
+      nextAfterPipe = c === '|' && !double;
+      pushCommand();
+      i += double ? 2 : 1; continue;
+    }
+    cur += c; has = true; i += 1;
+  }
+  pushCommand();
+  return { commands, end: i, heredoc: heredocValue };
+}
+
+const REFUSALS = {
+  git: "rigorkit: git push, git merge and git stash are refused here; ask the owner to run them.",
+  noVerify: "rigorkit: --no-verify is refused unless the commit message starts with test(red).",
+  test: "rigorkit: run tests through 'rigorkit script test-summary <command>' (it filters the output).",
+  build: "rigorkit: run builds and linters through 'rigorkit script first-error <command>' (first error with context).",
+  gitRead: "rigorkit: use 'rigorkit script git-compact <log|diff|status>' instead of a raw git read.",
+  search: "rigorkit: use 'rigorkit script code-context find <symbol> [path]' instead of a recursive search.",
+};
+const WRAPPERS = new Set(['env', 'sudo', 'time', 'command', 'nohup', 'exec', 'nice']);
+const SCRIPT_RUNNERS = new Set(['npx', 'bunx']);
+
+function judge(command, depth = 0) {
+  let words = command.words;
+  while (words.length > 0 && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0]) || WRAPPERS.has(words[0]))) words = words.slice(1);
+  if (words.length === 0) return null;
+  const head = path.basename(words[0]);
+  if (head === 'rigorkit' && words[1] === 'script') return null; // RF-18: the inner command is not judged
+  if (depth < 3 && (head === 'sh' || head === 'bash' || head === 'zsh')) {
+    const at = words.indexOf('-c');
+    if (at !== -1 && words[at + 1] !== undefined) return judgeAll(parseShell(words[at + 1]).commands, depth + 1);
+  }
+  if (depth < 3 && head === 'eval') return judgeAll(parseShell(words.slice(1).join(' ')).commands, depth + 1);
+  if (head === 'git') return judgeGit(words);
+  return judgeTool(head, words, command.afterPipe);
+}
+const judgeAll = (commands, depth = 0) => { for (const command of commands) { const verdict = judge(command, depth); if (verdict) return verdict; } return null; };
+
+function judgeGit(words) {
+  let i = 1;
+  while (i < words.length && words[i].startsWith('-')) i += ['-C', '-c', '--git-dir', '--work-tree', '--namespace'].includes(words[i]) ? 2 : 1;
+  const sub = words[i];
+  if (sub === 'push' || sub === 'merge' || sub === 'stash') return REFUSALS.git;
+  if (sub === 'log' || sub === 'diff' || sub === 'status') return REFUSALS.gitRead;
+  if (sub === 'commit' && words.some((w) => w === '--no-verify')) {
+    let message = '';
+    for (let j = i + 1; j < words.length; j += 1) {
+      if (words[j] === '-m' || words[j] === '--message') { message = words[j + 1] ?? ''; break; }
+      if (words[j].startsWith('--message=')) { message = words[j].slice(10); break; }
+    }
+    return message.split('\n')[0].trim().startsWith('test(red)') ? null : REFUSALS.noVerify;
+  }
+  return null;
+}
+
+function judgeTool(head, words, afterPipe) {
+  const rest = words.slice(1);
+  if (['jest', 'vitest', 'pytest'].includes(head)) return REFUSALS.test;
+  if (head === 'tsc' || head === 'eslint') return REFUSALS.build;
+  if (SCRIPT_RUNNERS.has(head)) {
+    const tool = rest.find((w) => !w.startsWith('-'));
+    if (['jest', 'vitest', 'pytest'].includes(tool)) return REFUSALS.test;
+    if (tool === 'tsc' || tool === 'eslint') return REFUSALS.build;
+    return null;
+  }
+  if (head === 'node' && rest.includes('--test')) return REFUSALS.test;
+  if ((head === 'go' || head === 'cargo') && rest[0] === 'test') return REFUSALS.test;
+  if (head === 'next' && rest[0] === 'build') return REFUSALS.build;
+  if (['yarn', 'npm', 'pnpm', 'bun'].includes(head)) {
+    let args = rest.filter((w) => !w.startsWith('-'));
+    if (args[0] === 'workspace') args = args.slice(2);
+    if (args[0] === 'run' || args[0] === 'run-script') args = args.slice(1);
+    if (args[0] === 'test') return REFUSALS.test;
+    if (['build', 'lint', 'typecheck', 'tsc'].includes(args[0])) return REFUSALS.build;
+    return null;
+  }
+  if (head === 'rg' && !afterPipe) return REFUSALS.search;
+  if (['grep', 'egrep', 'fgrep'].includes(head) && !afterPipe) {
+    const recursive = rest.some((w) => w === '--recursive' || w === '--dereference-recursive' || /^-[A-Za-z]*[rR][A-Za-z]*$/.test(w));
+    if (recursive) return REFUSALS.search;
+  }
+  return null;
+}
+
+function pretool() {
+  const input = readInput();
+  if (!input || input.tool_name !== 'Bash') return 0;
+  const command = input.tool_input?.command;
+  if (typeof command !== 'string' || command === '') return 0;
+  const verdict = judgeAll(parseShell(command).commands);
+  if (!verdict) return 0;
+  process.stderr.write(`${verdict}\n`);
+  return 2;
+}
+
+// ------------------------------------------------------------------- stop -----------------------------------------
+const MAX_RETRIES = 3;
+
+function counterFile(sessionId) {
+  const session = typeof sessionId === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(sessionId) ? sessionId : 'session';
+  const dir = path.join(process.env.TMPDIR || '/tmp', `rigorkit-harness-${process.getuid?.() ?? 'u'}`);
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  return path.join(dir, `${session}.count`);
+}
+function readCount(file) {
+  if (!existsSync(file)) return 0;
+  const value = Number.parseInt(readFileSync(file, 'utf8'), 10);
+  if (!Number.isInteger(value) || value < 0) throw new Error('unreadable counter');
+  return value;
+}
+
+function runScript(name, args, cwd) {
+  return spawnSync('bash', [path.join(here, name), ...args], { cwd, encoding: 'utf8', env: process.env, timeout: 100000 });
+}
+
+function activeChanges(cwd) {
+  const dir = path.join(cwd, 'specs', 'changes');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((name) => { try { return statSync(path.join(dir, name)).isDirectory(); } catch { return false; } }).sort();
+}
+
+// The header blockquote (or a `Status:` / `Estado:` line) in the first lines of a spec says whether it is approved, in English or
+// Spanish; a header that says draft, or no header at all, is not approved.
+function specApproved(spec) {
+  const head = spec.split('\n').slice(0, 8).map((l) => l.trim()).filter((l) => l.startsWith('>') || /^(Status|Estado)\s*:/i.test(l));
+  if (head.length === 0) return false;
+  const text = head.join(' ');
+  return /\b(approved|aprobad[oa])\b/i.test(text) && !/(status|estado)\s*:\s*(draft|borrador)\b/i.test(text);
+}
+
+function stop() {
+  const input = readInput();
+  if (!input) return 0;
+  const cwd = typeof input.cwd === 'string' && input.cwd ? input.cwd : process.cwd();
+  const reasons = [];
+  const info = [];
+
+  // RF-7, RF-9, RF-10: the full check, no base.
+  const check = runScript('rules-check', [], cwd);
+  const stdout = (check.stdout ?? '').trim();
+  if (check.status === 1) reasons.push(`rules-check found blockers:\n${stdout}`);
+  else if (check.status === 2 || check.status === null) {
+    const line = (check.stderr ?? '').split('\n').find((l) => l.trim()) ?? 'rules-check: could not run';
+    info.push(oneLine(line));
+  } else {
+    const warns = stdout.split('\n').filter((l) => l.startsWith('warn '));
+    if (warns.length > 0) info.push(`rules-check warnings: ${warns.length}\n${warns.map(oneLine).join('\n')}`);
+  }
+
+  // RF-11, RF-12: the active changes.
+  const changes = activeChanges(cwd);
+  if (changes.length > 0) {
+    const status = runScript('spec-status', [], cwd);
+    if (status.status === 0) {
+      const states = new Map(status.stdout.split('\n').slice(1).filter(Boolean).map((l) => l.split('\t')).map(([id, state]) => [id, state]));
+      for (const id of changes) {
+        // spec-status drops control characters from the names it prints, so look the name up as it prints it
+        const state = states.get(id) ?? states.get(id.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ''));
+        if (state && !state.startsWith('archived')) info.push(`${oneLine(id)} ${oneLine(state)}`);   // a folder left in changes/ after its close is not active
+      }
+    }
+    for (const id of changes) {
+      const base = path.join(cwd, 'specs', 'changes', id);
+      const tasks = existsSync(path.join(base, 'tasks.md')) ? readFileSync(path.join(base, 'tasks.md'), 'utf8') : '';
+      const spec = existsSync(path.join(base, 'spec.md')) ? readFileSync(path.join(base, 'spec.md'), 'utf8') : '';
+      if (/^\s*- \[[xX]\]/m.test(tasks) && !specApproved(spec)) reasons.push(`${oneLine(id)}: tasks are marked done but the spec is not approved`);
+    }
+  }
+
+  // RF-8: three retries, counted per session.
+  let file = null;
+  try { file = counterFile(input.session_id); } catch { file = null; }
+  if (reasons.length === 0) {
+    try { if (file) writeFileSync(file, '0'); } catch { /* best effort */ }
+    if (info.length > 0) process.stdout.write(`${JSON.stringify({ systemMessage: info.join('\n') })}\n`);
+    return 0;
+  }
+  let count;
+  try { if (!file) throw new Error('no counter'); count = readCount(file); } catch {
+    process.stdout.write(`${JSON.stringify({ systemMessage: 'harness: the retry counter could not be used, so the turn is not blocked' })}\n`);
+    return 0;
+  }
+  if (count >= MAX_RETRIES) {
+    try { writeFileSync(file, '0'); } catch { /* best effort */ }
+    const first = reasons.join('\n').split('\n').slice(0, 6).join('\n');
+    process.stdout.write(`${JSON.stringify({ systemMessage: `blockers remain after ${MAX_RETRIES} retries:\n${first}` })}\n`);
+    return 0;
+  }
+  try { writeFileSync(file, String(count + 1)); } catch {
+    process.stdout.write(`${JSON.stringify({ systemMessage: 'harness: the retry counter could not be written, so the turn is not blocked' })}\n`);
+    return 0;
+  }
+  process.stdout.write(`${JSON.stringify({ decision: 'block', reason: reasons.join('\n') })}\n`);
+  return 0;
+}
+
+// -------------------------------------------------------------------- main ----------------------------------------
+let code = 0;
+try {
+  const mode = process.argv[2];
+  if (mode === 'pretool') code = pretool();
+  else if (mode === 'stop') code = stop();
+} catch {
+  code = 0; // INV-5: a failure of the hook itself never blocks the agent
+  if (process.argv[2] === 'stop') process.stdout.write(`${JSON.stringify({ systemMessage: 'harness: an internal error was ignored' })}\n`);
+}
+process.exit(code);
