@@ -169,4 +169,8 @@ In a project that has DevBooster rules, a review of a change reports the engine'
 - None. Assumption 8 was confirmed with the spec approval (owner, 2026-11-30); RF-13 and NFR-2 were amended to per-pack growth with the plan approval (owner, 2026-12-01). The entry point is named `rules-check` in the plan.
 
 ## Delivery evidence
-Pending.
+- Base `f2a972d`; test(red) `6c465cb` (53 tests: 45 red, 8 regression guards; `check-scenarios.mjs --strict`: 52 scenarios covered). AMEND-024-A `c90ee00` (owner-approved 2026-12-01): the tests' PATH left out `node`; two lines, no assertion changed. Details in freeze.md; the standard frozen checker does not apply because the constitution declares no Test paths (hash boundary instead, as in change 022).
+- Implementation: B1 `0f4c052` (script), B2 `3742989` (callers), B3 `8f5abff` (reviewers), B4 `d31c139` (skills), B5 `6c73b14` (READMEs).
+- `node --test tools/test/024-rules-check.test.mjs`: 53 pass. Full suite `node --test tools/test/*.test.mjs`: 750 tests, 745 pass, 2 skipped, 1 fail (`010-check` RF-4.F1, not touched by this change; it passed in the first full run and 3 of 3 isolated runs and in the whole `010-check.test.mjs` file, 48 of 48; judged a load-dependent flake, owner to confirm).
+- `check-branch-trace --base f2a972d`: PASS. Content ratchet: no pack grew (architecture 1602 vs 1653, frontend 926 vs 1238, sdd 14519 vs 14521, core 1164). `install.sh --dry-run` in `--project` (empty temporary project) and `--global`: both finished writing nothing.
+- Not run: manual demo with a real DevBooster in a project with rules and in one without; real reviewers following the new text (the static tests only prove the instructions say what was agreed).
