@@ -63,7 +63,7 @@ exit 2
 }
 
 function run(cwd, args = [], env = {}) {
-  const result = spawnSync('bash', [SCRIPT, ...args], { cwd, encoding: 'utf8', env: { PATH: '/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin', HOME: '/nonexistent', ...env } });
+  const result = spawnSync('bash', [SCRIPT, ...args], { cwd, encoding: 'utf8', env: { PATH: `/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin:${path.dirname(process.execPath)}`, HOME: '/nonexistent', ...env } });
   return { status: result.status, out: result.stdout, err: result.stderr };
 }
 
@@ -75,7 +75,7 @@ const report = (findings) => JSON.stringify({
 function withEngine(t, { out = report([]), err = '', status = 0, args = [], cwd } = {}) {
   const engine = fakeEngine(t);
   const dir = cwd ?? project(t);
-  const result = run(dir, args, { PATH: `${engine.bin}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin`, FAKE_OUT: out, FAKE_ERR: err, FAKE_STATUS: String(status), FAKE_ARGS: engine.args });
+  const result = run(dir, args, { PATH: `${engine.bin}:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin:${path.dirname(process.execPath)}`, FAKE_OUT: out, FAKE_ERR: err, FAKE_STATUS: String(status), FAKE_ARGS: engine.args });
   let recorded = '';
   try { recorded = readFileSync(engine.args, 'utf8').trim(); } catch { /* the engine was not called */ }
   return { ...result, recorded, dir };
