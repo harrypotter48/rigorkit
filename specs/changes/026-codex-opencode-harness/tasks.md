@@ -1,8 +1,8 @@
 # Tasks — 026-codex-opencode-harness
 ## Resume state
-Stage: Design · Approvals: spec approved by the owner 2026-12-01 ("Aprobada, al plan"); plan pending.
-Authorized blocks: none yet · Current block: none · Current task: none.
-Pending/blockers: plan approval · Next step: tests (red).
+Stage: Design · Approvals: spec approved by the owner 2026-12-01 ("Aprobada, al plan"); plan, blocks B1-B4 approved 2026-12-01 ("Aprobado, a construir").
+Authorized blocks: B1-B4 · Current block: none · Current task: none.
+Pending/blockers: none · Next step: tests (red).
 Review stations: none yet · Approval decision: pending.
 References: specs/changes/026-codex-opencode-harness/spec.md, plan.md; base `feat/025-claude-code-harness` (HU-18 and HU-19 not yet on main).
 Dependencies checked: `lib/harness-settings.mjs`, `harness-hook`, the install fixtures of tests 010, 015, 017, 022 and 025, the 021 help fixture.
