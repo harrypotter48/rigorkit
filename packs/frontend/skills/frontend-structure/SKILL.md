@@ -1,6 +1,6 @@
 ---
 name: frontend-structure
-description: 'Reference for React/Next.js pages, component folders, suffixes, barrels and shared code. Use for "estructura del front" or "cómo nombro este archivo".'
+description: 'Reference for React/Next.js pages, component folders and where shared code goes. Use for "estructura del front" or "dónde va este componente".'
 ---
 # React / Next.js
 **Type: reference.** Caller stage/stop; repo constitution/AGENTS.md wins.
