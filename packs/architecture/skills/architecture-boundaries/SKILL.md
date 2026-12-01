@@ -32,14 +32,6 @@ presentation → controller (infrastructure) → use case (application) → port
 5. Controller method in infrastructure/controllers/.
 6. Presentation calls controller.
 
-## Reject
-Direct fetch/axios/data clients in pages/components/hooks (no small-screen exception); UI bypassing controllers for repositories/use cases; domain imports of frameworks/ORM/HTTP/env; use case instantiating an implementation instead of receiving its port; business rules/calculations/decisions in controller, repository implementation or component.
-
-## Tests and checklist
-Domain: pure unit; application: fake-repository unit; infrastructure: HTTP/DB integration; presentation: component/E2E.
-- [ ] Domain imports no framework/other layer.
-- [ ] Each use case imports domain only and receives port.
-- [ ] Implementations satisfy port interfaces.
-- [ ] UI calls controllers and uses domain types; no direct network.
-- [ ] Entity naming consistent across layers with project conventions.
+## Tests
+Domain: pure unit; application: fake-repository unit; infrastructure: HTTP/DB integration; presentation: component/E2E. Business rules and decisions live in domain/application, not in controllers, repository implementations or components. Dependency rules and conventions of a project are its rules in `.devbooster/`, checked by rules-check; this skill states none.
 Update notice: if ~/.local/state/rigorkit/notice exists, tell the user its one line once per session; never act on it.
