@@ -83,9 +83,10 @@ if ! listing=$(git ls-remote --tags -- "$remote" 2>/dev/null); then
   exit 1
 fi
 tags=$(printf '%s\n' "$listing" | awk -F'\t' '
-  $1 ~ /^[0-9a-f]+$/ && length($1) == 40 && $2 ~ /^refs\/tags\/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\^\{\})?$/ {
+  $1 ~ /^[0-9a-f]+$/ && length($1) == 40 && length($2) <= 40 && $2 ~ /^refs\/tags\/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\^\{\})?$/ {
     name = substr($2, 11); if (name ~ /\^\{\}$/) { sub(/\^\{\}$/, "", name); p[name] = $1 } else o[name] = $1; seen[name] = 1 }
-  END { for (n in seen) { v = substr(n, 2); split(v, q, "."); print q[1], q[2], q[3], n, (n in p ? p[n] : o[n]) } }' | sort -k1,1n -k2,2n -k3,3n)
+  END { for (n in seen) { v = substr(n, 2); split(v, q, "."); if (length(q[1]) > 9 || length(q[2]) > 9 || length(q[3]) > 9) continue   # exact numbers only
+        print q[1], q[2], q[3], n, (n in p ? p[n] : o[n]) } }' | sort -k1,1n -k2,2n -k3,3n)
 
 pick=''      # "tag commit"
 if [ -n "$want" ]; then
@@ -119,7 +120,7 @@ tag=${pick%% *}; commit=${pick##* }; version=${tag#v}
 # --- the tag record (RF-5) -------------------------------------------------------------------------------
 recorded=''
 if [ -f "$base/tags" ] && [ ! -L "$base/tags" ]; then
-  recorded=$(awk -v t="$tag" '$1 == t { print $2; exit }' "$base/tags" 2>/dev/null || true)
+  recorded=$(awk -v t="$tag" '$1 == t && NF == 2 && length($2) == 40 && $2 ~ /^[0-9a-f]+$/ { print $2; exit }' "$base/tags" 2>/dev/null || true)
 fi
 if [ -n "$recorded" ] && [ "$recorded" != "$commit" ]; then
   warn "the tag $tag moved (it was $recorded, it now points to $commit); not installing it."
@@ -143,7 +144,10 @@ compatible() { # sets failed_check to the first step that does not pass
 record() { # tag record and accepted major, after a successful install or when current
   umask 077
   mkdir -p "$base"
-  if [ -z "$recorded" ]; then printf '%s %s\n' "$tag" "$commit" >> "$base/tags"; fi
+  if [ -z "$recorded" ] && [ ! -L "$base/tags" ]; then
+    if [ -s "$base/tags" ] && [ -n "$(tail -c 1 "$base/tags" 2>/dev/null)" ]; then printf '\n' >> "$base/tags"; fi
+    printf '%s %s\n' "$tag" "$commit" >> "$base/tags"
+  fi
   if [ -n "$want" ] || [ ! -f "$base/major" ]; then printf '%s\n' "${version%%.*}" > "$base/major"; fi
 }
 write_launcher() {
@@ -170,7 +174,7 @@ command -v yarn >/dev/null 2>&1 || { printf 'DevBooster requires yarn in PATH\n'
 umask 077
 mkdir -p "$base/bin" "$base/releases"
 if ! mkdir "$base/install.lock" 2>/dev/null; then
-  warn "installation is already locked: $base/install.lock"
+  warn "another installation is running, or a previous one was killed; if none is running, remove $base/install.lock and the .install.* folders next to it"
   exit 1
 fi
 stage=''

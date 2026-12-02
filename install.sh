@@ -79,7 +79,8 @@ while [ $# -gt 0 ]; do
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
     --with-devbooster) WITH_DEVBOOSTER=1; shift ;;
-    --devbooster-version) DB_VERSION_GIVEN=1; DEVBOOSTER_VERSION="${2:-}"; shift 2 ;;
+    --devbooster-version) [ $# -ge 2 ] || die "--devbooster-version needs a version like X.Y.Z"
+      DB_VERSION_GIVEN=1; DEVBOOSTER_VERSION="$2"; shift 2 ;;
     --uninstall-rules) UNINSTALL=1; SCOPE="global"; shift ;;
     --harness) HARNESS=1; shift ;;
     --uninstall-harness) UNHARNESS=1; shift ;;
