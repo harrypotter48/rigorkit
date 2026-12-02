@@ -14,7 +14,7 @@ REC="$STATE/global"
 OLDDIR="$HOME/.local/share/rigorkit/scripts"
 . "$CODE/lib/common.sh"
 
-DRY=0; WITH_DEVBOOSTER=0; IA=0; NO=0; FAILED=0; UNANSWERED=0; ASKED=0; REFRESH=0; LOCKED=0; STAGE=""; DRYTMP=""
+DRY=0; WITH_DEVBOOSTER=0; DEVBOOSTER_VERSION=""; IA=0; NO=0; FAILED=0; UNANSWERED=0; ASKED=0; REFRESH=0; LOCKED=0; STAGE=""; DRYTMP=""
 KIND=global; BASE="$HOME"; SBASE=""   # scope being refreshed: global (~) or project (017)
 SKIPPED=(); PENDING=()
 [ -t 0 ] && [ -t 2 ] && IA=1
@@ -164,7 +164,7 @@ phase1() {
   fi
   # Phase-2 contract (kept by every release): the clone's lib/update.sh, run by the lock owner (same pid,
   # exec) with RK_UPDATE_FROM=<previous version> and no arguments.
-  exec env RK_UPDATE_FROM="$current" RK_UPDATE_DEVBOOSTER="$WITH_DEVBOOSTER" bash "$CLONE/lib/update.sh"
+  exec env RK_UPDATE_FROM="$current" RK_UPDATE_DEVBOOSTER="$WITH_DEVBOOSTER" RK_UPDATE_DEVBOOSTER_VERSION="$DEVBOOSTER_VERSION" bash "$CLONE/lib/update.sh"
 }
 
 # --- phase 2 -------------------------------------------------------------------------------------------
@@ -562,10 +562,14 @@ phase2() {
   projects "$to"
   if [ "$WITH_DEVBOOSTER" -eq 1 ] || [ -x "$HOME/.dev-productivity-suite/bin/devbooster" ]; then
     if [ "$DRY" -eq 1 ]; then
-      display_safe question "would install or refresh DevBooster"
+      display_safe question "$(bash "$CODE/lib/devbooster.sh" --dry-run ${DEVBOOSTER_VERSION:+--version "$DEVBOOSTER_VERSION"})"
       ASKED=1
-    elif ! bash "$CODE/lib/devbooster.sh"; then
+    elif ! bash "$CODE/lib/devbooster.sh" ${DEVBOOSTER_VERSION:+--version "$DEVBOOSTER_VERSION"}; then
       display_safe warning "DevBooster was not refreshed. Rigorkit remains usable with its bundled helpers."
+    fi
+    if [ "$DRY" -eq 0 ]; then
+      local newer_line; newer_line="$(devbooster_newer_line)"
+      [ -z "$newer_line" ] || display_safe warning "$newer_line"
     fi
   fi
   if [ "${#PENDING[@]}" -gt 0 ]; then echo "pending (answered no; asked again at the next update):" | rk_present warning; for e in "${PENDING[@]}"; do say_safe "  $e"; done; fi
@@ -579,6 +583,9 @@ main() {
     case "$1" in
       --dry-run) DRY=1; shift ;;
       --with-devbooster) WITH_DEVBOOSTER=1; shift ;;
+      --devbooster-version)
+        { [ $# -ge 2 ] && valid_version "$2"; } || { err "--devbooster-version needs a version like X.Y.Z (see rigorkit help update)"; return 2; }
+        DEVBOOSTER_VERSION="$2"; WITH_DEVBOOSTER=1; shift 2 ;;
       -h|--help) rk_helpfile "$ROOT/help/update.txt"; return 0 ;;
       *) err "unknown option: $1 (see rigorkit help update)"; return 2 ;;
     esac
@@ -587,6 +594,7 @@ main() {
   if [ -n "${RK_UPDATE_FROM-}" ] && [ "$DRY" -eq 0 ] && owns_lock; then   # phase 2 of the new code, after the move
     LOCKED=1
     [ "${RK_UPDATE_DEVBOOSTER-}" != 1 ] || WITH_DEVBOOSTER=1
+    if [ -n "${RK_UPDATE_DEVBOOSTER_VERSION-}" ] && valid_version "$RK_UPDATE_DEVBOOSTER_VERSION"; then DEVBOOSTER_VERSION="$RK_UPDATE_DEVBOOSTER_VERSION"; fi
     write_state "$(tr -d ' \t\r\n' < "$ROOT/VERSION")"
     phase2 "$RK_UPDATE_FROM"
     return $?

@@ -13,6 +13,13 @@ newer() { # a b -> status 0 when version a > version b
       if (x[i] "" != y[i] "") exit !(x[i] "" > y[i] "") }
     exit 1 }'
 }
+devbooster_newer_line() { # the new-major line from the note lib/devbooster.sh leaves (027); nothing when absent or malformed
+  local f="$HOME/.dev-productivity-suite/newer-major" t
+  { [ -f "$f" ] && [ ! -L "$f" ]; } || return 0
+  t="$(head -n 1 "$f" 2>/dev/null | head -c 64)"
+  [[ "$t" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || return 0
+  printf 'DevBooster %s is available; install it with rigorkit update --devbooster-version %s\n' "$t" "${t#v}"
+}
 sort_versions() { # stdin versions -> ascending, valid ones only
   awk '/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/' | LC_ALL=C sort -t. -k1,1n -k2,2n -k3,3n | uniq
 }

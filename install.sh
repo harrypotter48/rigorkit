@@ -21,7 +21,7 @@ RULES_ONLY_SUPPORTED=1
 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 . "$ROOT/lib/output.sh"   # 021: source only the running installer, including staged-data previews
-PACKS=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; WITH_DEVBOOSTER=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""; HARNESS=0; UNHARNESS=0
+PACKS=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; WITH_DEVBOOSTER=0; DEVBOOSTER_VERSION=""; DB_VERSION_GIVEN=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""; HARNESS=0; UNHARNESS=0
 MODELS="${RIGORKIT_MODELS:-$HOME/.config/rigorkit/models}"
 CUSTOM="$HOME/.rigorkit/custom"
 RENDER_ROOT="${RK_RENDER_ROOT:-$ROOT}"   # internal: rigorkit update stages an install that names the real clone
@@ -79,6 +79,7 @@ while [ $# -gt 0 ]; do
     --force) FORCE=1; shift ;;
     --dry-run) DRY=1; shift ;;
     --with-devbooster) WITH_DEVBOOSTER=1; shift ;;
+    --devbooster-version) DB_VERSION_GIVEN=1; DEVBOOSTER_VERSION="${2:-}"; shift 2 ;;
     --uninstall-rules) UNINSTALL=1; SCOPE="global"; shift ;;
     --harness) HARNESS=1; shift ;;
     --uninstall-harness) UNHARNESS=1; shift ;;
@@ -103,6 +104,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+if [ "$DB_VERSION_GIVEN" -eq 1 ]; then
+  [[ "$DEVBOOSTER_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || die "--devbooster-version needs a version like X.Y.Z"
+  [ "$WITH_DEVBOOSTER" -eq 1 ] || die "--devbooster-version needs --with-devbooster"
+fi
 [ "$RULES_ONLY" -eq 0 ] || [ "$SCOPE_GIVEN" = global ] || die "--rules-only needs --global (rules install only in the global scope)"
 [ -n "$PACKS" ] || [ "$UNINSTALL" -eq 1 ] || [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ] || usage 1
 case ",$PACKS," in
@@ -554,8 +559,8 @@ if [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ]; then run_harness; fi
 
 if [ "$WITH_DEVBOOSTER" -eq 1 ]; then
   if [ "$DRY" -eq 1 ]; then
-    bash "$ROOT/lib/devbooster.sh" --dry-run
-  elif ! bash "$ROOT/lib/devbooster.sh"; then
+    bash "$ROOT/lib/devbooster.sh" --dry-run ${DEVBOOSTER_VERSION:+--version "$DEVBOOSTER_VERSION"}
+  elif ! bash "$ROOT/lib/devbooster.sh" ${DEVBOOSTER_VERSION:+--version "$DEVBOOSTER_VERSION"}; then
     display warning "DevBooster was not refreshed. Rigorkit remains usable with its bundled helpers."
   fi
 fi
