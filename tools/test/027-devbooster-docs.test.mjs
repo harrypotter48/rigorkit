@@ -13,7 +13,7 @@ const DOCS = ['help/install.txt', 'help/update.txt', 'man/man1/rigorkit.1', 'REA
 test('027: RF-10.H1 the help, the man page and the README describe the policy, the option and the notices', () => {
   for (const file of DOCS) {
     const text = read(file);
-    assert.match(text, /--devbooster-version/, file);
+    assert.match(text, /\\?-\\?-devbooster\\?-version/, file);   // the man page escapes hyphens
     assert.match(text, /latest/i, file);
   }
   const readme = read('README.md');

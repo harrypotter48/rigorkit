@@ -3,7 +3,7 @@
 // RF-IDs refer to specs/changes/027-devbooster-latest/spec.md.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { setup as fakeSuite, NODE_DIR } from './027-devbooster-fixture.mjs';
@@ -95,6 +95,7 @@ test('027: RF-9.H1 rigorkit update --dry-run prints the DevBooster policy and wr
   const u = updateRig(t);
   mkdirSync(path.join(u.base, 'bin'), { recursive: true });
   writeFileSync(path.join(u.base, 'bin/devbooster'), '#!/bin/sh\n');
+  chmodSync(path.join(u.base, 'bin/devbooster'), 0o755);
   const r = u.upd(['--dry-run']);
   assert.match(r.out, /DevBooster.*latest v1\.x.*minimum 1\.1\.0/);
   assert.equal(existsSync(path.join(u.base, 'releases')), false);
