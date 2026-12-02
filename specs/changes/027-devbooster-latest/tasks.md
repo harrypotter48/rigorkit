@@ -1,8 +1,8 @@
 # Tasks — 027-devbooster-latest
 ## Resume state
 Stage: Verify · Approvals: spec approved by the owner 2026-12-02 ("Aprobada, al plan"); plan, blocks B1-B4 approved 2026-12-02 ("Aprobado, a construir").
-Authorized blocks: B1-B4 · Current block: none · Current task: T13 (real install).
-Pending/blockers: none · Next step: real install by the owner, then acceptance.
+Authorized blocks: B1-B4 · Current block: none · Current task: none.
+Pending/blockers: none · Next step: owner acceptance.
 Review stations: none yet · Approval decision: pending.
 References: specs/changes/027-devbooster-latest/spec.md, plan.md; base `feat/026-codex-opencode-harness` (HU-18 to HU-20 not yet on main); DevBooster `v1.1.0` is released (commit `a45b466`).
 Dependencies checked: `lib/devbooster.sh`, `install.sh`, `lib/update.sh`, `lib/doctor.sh`, `lib/common.sh` (`conf`), the update fixtures (`update-fixture.mjs`), the 021 help fixture.
@@ -50,6 +50,6 @@ Reviewers: sdd-reviewer.
 - [x] T10. Update `help/install.txt`, `help/update.txt`, the man page and `README.md` (the CHANGELOG section is written when the release is cut, as in 024 to 026); tests in `027-devbooster-docs.test.mjs`. (RF-10) [docs · rigorkit]
 - [x] T11. Run the full suite and the content ratchet. (all) [verify · rigorkit]
 - [x] T12. Run `install.sh --dry-run` in both scopes and `generate-man.mjs --check`. (RF-10) [verify · rigorkit]
-- [ ] T13. Real install from the public repository on the owner's machine, or record that it was not run. (all) [verify · rigorkit]
+- [x] T13. Real install from the public repository on the owner's machine, or record that it was not run. (all) [verify · rigorkit]
 
 Trace real dependencies; reuse valid evidence. No time-box/internal-task stops. Decisions/blockers/restricted checks→owner; [x] needs evidence, every commit approval. Final full spec/plan/diff/integration review; owner accepts each slice.
