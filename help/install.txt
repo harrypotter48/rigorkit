@@ -12,7 +12,10 @@ Options:
   --global              Install into your home folder, including global rules
   --force               Overwrite skills and agents that already exist
   --dry-run             Print what would change; write nothing
-  --with-devbooster      Install the pinned optional DevBooster CLI using GitHub SSH
+  --with-devbooster     Install the optional DevBooster CLI: the latest release of the accepted major
+                        (1 at first, at least 1.1.0) from the public repository, after a compatibility check
+  --devbooster-version <X.Y.Z>
+                        With --with-devbooster: install exactly that release and accept its major
   --rules-only          With --global: install only the pack rules, no skills or agents
   --uninstall-rules     Remove rigorkit rule blocks from the global rule files
   --harness             With --project: add rigorkit's harness for the selected agents among claude,
