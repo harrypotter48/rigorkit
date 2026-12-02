@@ -1,5 +1,6 @@
 // 027-devbooster-latest — shared fixture: a fake public DevBooster repository (a local bare git repository,
 // config key devbooster_remote), a stub `yarn` on PATH and a temporary HOME. Never touches the real HOME or the network.
+// Serves the scenarios RF-1.H1 to RF-9.H1 of the resolve and wiring tests and INV-2 (a failure leaves the previous release).
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
