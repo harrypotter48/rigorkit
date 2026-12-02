@@ -1,8 +1,8 @@
 # Tasks — 027-devbooster-latest
 ## Resume state
-Stage: Design · Approvals: spec approved by the owner 2026-12-02 ("Aprobada, al plan"); plan pending.
-Authorized blocks: none yet · Current block: none · Current task: none.
-Pending/blockers: plan approval · Next step: tests (red).
+Stage: Design · Approvals: spec approved by the owner 2026-12-02 ("Aprobada, al plan"); plan, blocks B1-B4 approved 2026-12-02 ("Aprobado, a construir").
+Authorized blocks: B1-B4 · Current block: none · Current task: none.
+Pending/blockers: none · Next step: tests (red).
 Review stations: none yet · Approval decision: pending.
 References: specs/changes/027-devbooster-latest/spec.md, plan.md; base `feat/026-codex-opencode-harness` (HU-18 to HU-20 not yet on main); DevBooster `v1.1.0` is released (commit `a45b466`).
 Dependencies checked: `lib/devbooster.sh`, `install.sh`, `lib/update.sh`, `lib/doctor.sh`, `lib/common.sh` (`conf`), the update fixtures (`update-fixture.mjs`), the 021 help fixture.
