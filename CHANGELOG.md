@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+Global rules: unchanged
+New packs: none
+
+- `architecture-reviewer`, `frontend-reviewer` and the `architecture-boundaries` and `frontend-structure` skills run `devbooster check` when it is available and review only what a rule cannot see. The new `rules-check` script of the core pack reports the mechanical result.
+- Opt-in hard harness for Claude Code: the installer writes project hooks that block forbidden tools and, when the turn ends, make the agent fix every DevBooster `blocker` with a retry limit. Warnings are only reported.
+- Harness for Codex and OpenCode: only what each tool supports is installed, with the git pre-commit hook as the common minimum.
+- `rigorkit install --with-devbooster` and `rigorkit update` install the newest compatible `v1.x.y` of the public DevBooster (at least 1.1.0) after a compatibility check, refuse a tag that moved, and announce a newer major in `update` and `doctor`. `--devbooster-version X.Y.Z` installs an exact version. The previous release stays until its replacement is verified.
+
 ## 0.8.3
 Global rules: unchanged
 New packs: none
