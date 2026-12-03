@@ -85,7 +85,7 @@ function stopSetup(t, specs = {}) {
   mkdirSync(bin);
   writeFileSync(path.join(bin, 'devbooster'), `#!/bin/sh
 if [ "$1" = supports ]; then [ "$2" = check ] && echo devbooster-supports-v1 && exit 0; exit 1; fi
-if [ "$1" = check ]; then printf '%s' "$FAKE_OUT"; exit "$FAKE_STATUS"; fi
+if [ "$1" = check ]; then cat "$FAKE_FILE"; exit "$FAKE_STATUS"; fi
 exit 2
 `);
   chmodSync(path.join(bin, 'devbooster'), 0o755);
@@ -97,9 +97,12 @@ exit 2
   git(project, ['add', '-A']);
   const call = ({ findings = [], status = 0, session = 'sess1' } = {}) => {
     const input = JSON.stringify({ session_id: session, cwd: project, hook_event_name: 'Stop', stop_hook_active: false });
+    // AMEND-025-D: the report goes through a file; an environment variable over 128 KiB cannot start a process on Linux.
+    const report = path.join(path.dirname(bin), 'report.json');
+    writeFileSync(report, JSON.stringify({ schema: 1, findings, summary: {} }));
     const r = spawnSync('node', [HOOK, 'stop'], {
       cwd: project, input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
-      env: { PATH: `${bin}:${BASE_PATH}`, HOME: '/nonexistent', TMPDIR: tmp, GIT_CONFIG_GLOBAL: '/dev/null', FAKE_OUT: JSON.stringify({ schema: 1, findings, summary: {} }), FAKE_STATUS: String(status) },
+      env: { PATH: `${bin}:${BASE_PATH}`, HOME: '/nonexistent', TMPDIR: tmp, GIT_CONFIG_GLOBAL: '/dev/null', FAKE_FILE: report, FAKE_STATUS: String(status) },
     });
     let json = null;
     try { json = JSON.parse((r.stdout ?? '').trim()); } catch { /* no JSON output */ }
