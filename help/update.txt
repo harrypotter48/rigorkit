@@ -1,4 +1,4 @@
-Usage: rigorkit update [--dry-run] [--with-devbooster]
+Usage: rigorkit update [--dry-run] [--with-devbooster] [--devbooster-version <X.Y.Z>]
 
 Moves ~/.rigorkit to the newest release (vX.Y.Z tag of its remote), shows the
 changelog of every version in between, then refreshes your global scope and
@@ -11,7 +11,11 @@ Options:
   --dry-run             Fetch the newest release and show the changelog and
                         every question with its diff; ask nothing, write
                         nothing outside ~/.rigorkit/.git
-  --with-devbooster      Install the pinned optional DevBooster CLI; later updates refresh it
+  --with-devbooster     Install the optional DevBooster CLI; later updates refresh it to the latest release
+                        of the accepted major (1 at first, at least 1.1.0), after a compatibility check
+  --devbooster-version <X.Y.Z>
+                        Install exactly that DevBooster release and accept its major from then on; the way
+                        to move to a new major, which update only announces
   --help, -h            Show this help
 
 Questions (each one writes only on a yes; anything else is a no):

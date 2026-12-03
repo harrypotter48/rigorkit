@@ -150,17 +150,32 @@ rigorkit update
 Run `rigorkit update --with-devbooster` to add DevBooster, or pass
 `--with-devbooster` to `rigorkit install` alongside your pack options. For the
 one-line bootstrap, pass `RIGORKIT_WITH_DEVBOOSTER=1` to the receiving shell.
-The installer fetches the configured release tag from the private DevBooster
-repository using your GitHub SSH access. It checks that the tag points to the
-pinned commit and that `package.json` declares the tag version before building
-with local Node and Yarn. The managed checkout lives under
-`~/.dev-productivity-suite/releases/<commit>`. A launcher is linked from
-`~/.local/bin/devbooster` when available. Rigorkit discovers the managed
-command even when that directory is absent from `PATH`.
+The installer reads the release tags of the public DevBooster repository
+(`https://github.com/harrypotter48/dev-productivity-suite.git`, anonymous
+HTTPS, no credentials) and takes the latest `vX.Y.Z` of the accepted major, at
+least 1.1.0. It builds it with local Node and Yarn in a temporary folder and
+installs it only if `package.json` and `dist/main.js` report the tag's version
+and the command answers `supports check`, `supports code-context` and
+`supports git-compact`; otherwise the previous DevBooster stays. The managed
+checkout lives under `~/.dev-productivity-suite/releases/<commit>`. A launcher
+is linked from `~/.local/bin/devbooster` when available. Rigorkit discovers the
+managed command even when that directory is absent from `PATH`.
 
-Later `rigorkit update` runs refresh a managed installation when the pin
-changes. A failed fetch or build keeps the previous DevBooster. The bundled
-helpers remain available without DevBooster or private repository access.
+Later `rigorkit update` runs refresh a managed installation to the latest
+release of the accepted major. It records the commit behind each installed tag
+and refuses a tag that later points to another commit. A new major is never
+installed on its own: when one exists, `rigorkit update` and `rigorkit doctor`
+print one line naming it, and `rigorkit update --devbooster-version 2.0.0`
+(or `rigorkit install --with-devbooster --devbooster-version 2.0.0`) installs
+that exact version and accepts its major from then on. A failed fetch, build or
+check keeps the previous DevBooster. `--dry-run` prints the policy and makes no
+network call. The key `devbooster_remote` in `~/.config/rigorkit/config` sets
+another `https` URL or an absolute local path (a mirror or a fork) instead of
+the public repository.
+
+Building a release runs code from the DevBooster repository (`yarn install`
+and `yarn build`) on your machine: you trust that repository, as you do your
+own tools. The bundled helpers remain available without DevBooster.
 
 ### Find and register your projects
 Every `rigorkit install --project <dir>` registers that project in `~/.local/state/rigorkit/projects`; projects installed before 0.6.0 are found with `rigorkit scan`.

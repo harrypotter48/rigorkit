@@ -12,9 +12,19 @@ Options:
   --global              Install into your home folder, including global rules
   --force               Overwrite skills and agents that already exist
   --dry-run             Print what would change; write nothing
-  --with-devbooster      Install the pinned optional DevBooster CLI using GitHub SSH
+  --with-devbooster     Install the optional DevBooster CLI: the latest release of the accepted major
+                        (1 at first, at least 1.1.0) from the public repository, after a compatibility check
+  --devbooster-version <X.Y.Z>
+                        With --with-devbooster: install exactly that release and accept its major
   --rules-only          With --global: install only the pack rules, no skills or agents
   --uninstall-rules     Remove rigorkit rule blocks from the global rule files
+  --harness             With --project: add rigorkit's harness for the selected agents among claude,
+                        codex and opencode (cursor has none). Claude: hooks in .claude/settings.json.
+                        Codex: hooks in .codex/hooks.json (a trusted project; review them in /hooks).
+                        OpenCode 2.x: deny rules for git push, merge and stash in opencode.json (no
+                        end-of-turn check, tool steering or --no-verify exception). Keeps your own
+                        settings and one .rigorkit.bak backup; node required
+  --uninstall-harness   Remove only the hooks and rules that --harness added
   --version             Print the version of this clone
   --list                List packs and what each one installs
   --help, -h            Show this help
@@ -23,6 +33,7 @@ Examples:
   rigorkit install --pack core,sdd --agent claude --global
   rigorkit install --pack all --agent claude,codex --project ~/code/app --dry-run
   rigorkit install --uninstall-rules --agent claude
+  rigorkit install --harness --agent claude,codex,opencode --project ~/code/app --dry-run
 
 Writes:
   <scope>/.claude/skills, <scope>/.agents/skills   skills

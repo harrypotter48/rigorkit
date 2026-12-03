@@ -92,4 +92,8 @@ if [ -d "$STATE/projects" ] && [ ! -L "$STATE/projects" ]; then
   done
 fi
 
+# --- DevBooster: a higher major than the accepted one, from the note `rigorkit update` left (027 RF-6) ----
+newer_line="$(devbooster_newer_line)"
+[ -z "$newer_line" ] || display_safe warning "$newer_line"
+
 exit "$ISSUES"
