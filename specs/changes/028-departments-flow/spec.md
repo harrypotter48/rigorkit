@@ -102,4 +102,7 @@ The global rules name the five departments and require the `Department · action
 - None.
 
 ## Delivery evidence
-Pending.
+- Base `62d2aa0` (docs of this change); test(red) `e47cd7d` (15 tests: 10 red, 5 regression guards). Implementation `0ec948e` and budget fit `8e34b77`.
+- Full suite `node --test tools/test/*.test.mjs`: 957 tests, 953 pass, 0 fail, 2 skipped, 2 todo. `check-branch-trace --base 62d2aa0`: PASS. `check-scenarios --strict`: 20 scenarios. Content measurement: sdd 14520 ≤ 14521, rules.md 273 tokens (rendered fits 300). `generate-man --check`: PASS.
+- Budget fit trimmed existing wording: core rules (dropped "first use too", shortened Read/Session clauses), template (`Learn=archive.`, `Verify=review/acceptance`, "Report gaps"), resume ("announce moves").
+- Not run: `check-frozen-tests` (the constitution declares no `Test paths`, a pre-existing gap); independent `sdd-reviewer` review; the real-install dry run beyond `install.sh --dry-run --global`. Pending, not green. Capability `factory-lanes` amendment (RF-5) and archive are left for the owner's acceptance.
