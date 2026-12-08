@@ -1,7 +1,7 @@
 # sdd — Spec-Driven Development
 Start from a feature, propose the smallest useful vertical slices, and let the owner select one. Agree WHAT/WHY (spec + clarification), then HOW (design + plan/tasks) before code. SDD remains the delivery method; the factory coordinates its stations. Each slice is accepted separately; tasks are internal work, not separate user outcomes. Every new technical decision and every commit require explicit approval. Stricter project/user instructions win.
 
-Lane: software. SDD remains its method; current sdd-* member names are unchanged. Understand covers slice/triage/context/spec+clarify; Design covers plan/tasks; Build covers test preparation/implementation; Verify covers evidence/review/acceptance; Learn covers archive/learnings. TDD can prepare tests before code; existing gates remain.
+Lane: software (table below). SDD remains its method; current sdd-* member names are unchanged. TDD can prepare tests before code; existing gates remain.
 
 Optional core-init proposes `.rigorkit/project.yaml`; core-context reads its relevant department/capability references once per current revision. Config is additive, never permission to weaken software gates. Existing SDD entry points use the default software departments without project configuration or core. Report department actions, results and gates to the owner; skill selection stays internal. With configuration but no core, read approved refs and report unsupported routing; do not claim missing custom behavior ran. No automatic project migration or installation. Runtime state stays in existing change artifacts.
 
@@ -50,15 +50,14 @@ Installed copies need reinstall. Existing project templates stay in their struct
 Support: sdd-resume (new session), sdd-change (requirements: spec first), sdd-legacy-review (@legacy), sdd-explain (explain.md summary/Mermaid/walkthrough/RF mapping; archive proposes when warranted). Readonly agents: sdd-explorer for context/adoption; sdd-reviewer for clarification/verification/independent review; sdd-approver for the delivery decision. Writable agent: sdd-builder implements one approved block from a fresh context. Optional [architecture](../architecture/README.md)/[frontend](../frontend/README.md)/[design](../design/README.md)/[security](../security/README.md) reviewers get diff/constraints; frontend only for .tsx/.jsx/app/; missing packs are reported and checks still performed.
 
 ## Software lane
-The factory always runs the five departments; the lane defines what each one does. This is the table of the software lane; a new lane brings its own table and keeps the department names. Work is named by department, never by spec ID.
-| Department | Stations (skills) | Exit |
-|---|---|---|
-| Understand | sdd-init, sdd-adopt, sdd-slice, sdd-triage, sdd-context, sdd-spec, sdd-clarify | Owner approves WHAT |
-| Design | sdd-plan, sdd-tasks | Owner approves HOW, blocks and tasks |
-| Build | sdd-tests, sdd-implement | Red evidence recorded; block green and reviewed |
-| Verify | sdd-verify | Owner accepts the slice |
-| Learn | sdd-archive | Repo and learnings current; next slice owner-selected |
-Support (`sdd-resume`, `sdd-explain`, `sdd-explorer`, `sdd-reviewer`) takes the department of its caller or of the work in progress.
+The lane defines what each fixed department does.
+| Department | Stations |
+|---|---|
+| Understand | sdd-init, sdd-adopt, sdd-slice, sdd-triage, sdd-context, sdd-spec, sdd-clarify |
+| Design | sdd-plan, sdd-tasks |
+| Build | sdd-tests, sdd-implement |
+| Verify | sdd-verify |
+| Learn | sdd-archive |
 
 ## Review stations
 Triage proposes the review profile of each change: conformance (`sdd-reviewer`) and quality/architecture (`architecture-reviewer`), plus the frontend reviewer for frontend code, security reviewer for sensitive paths and interface reviewer for rendered screens; the project constitution can force more. Before them the caller runs `rigorkit script rules-check` and passes its output or notice to the architecture and frontend reviewers. After the builder, the enabled reviewers run together, each with the same references and no other reviewer's report. Their corrections are re-reviewed together once, then the change escalates to the owner. sdd-approver aggregates the verdicts into approved, needs human or failed, and the owner closes the change. Interface improvements never block; an interface defect blocks only when the same change does not correct it.

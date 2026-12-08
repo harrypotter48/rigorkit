@@ -5,11 +5,10 @@
 - Unit/integration: `<existing scoped command>`.
 - Other: `<owner-run build/lint/typecheck/dev commands>`.
 ## Project process
-Load .rigorkit/project.yaml via core-context, else approved refs. Report gaps; absent config=>defaults. Reuse valid refs; recheck edits/resume. Record department/config rev/gaps. Config grants no authority or gate waivers. Missing required expertise/independence=>pending.
-Understand=triage/slice/context/spec+clarify; Design=plan+tasks; Build=tests/implementation; Verify=checks/review/acceptance; Learn=archive/learnings. TDD tests can precede code.
-Entry (incl. first use): dept/actions. Exit: result/next gate. Skills internal.
+Load .rigorkit/project.yaml via core-context, else approved refs. No config=>defaults. Reuse valid refs; recheck edits/resume. Record dept/config rev/gaps. Config grants no authority or gate waivers. Missing required expertise/independence=>pending.
+Understand=triage/slice/context/spec; Design=plan+tasks; Build=tests+code; Verify=review/acceptance; Learn=archive. TDD can precede code.
+Label work by department, never by spec/change ID, stage number or skill name; an ID is only a reference. Skills internal.
 ## Rules
-- Updates open `Department · actions` (Understand, Design, Build, Verify, Learn; the lane sets what each does) and close `result → next department/approval`. Label work by department, never by spec/change ID, stage number or skill name; an ID is only a reference.
 - Top 1% role; file:line facts. Rules once, active skill/RF/scenario/decision/contract refs; expand stale/missing impact, trace all writers/readers/instances.
 - Topic-search repo/optional vault at any station; reuse valid evidence, repo wins. Cite decisions/applicability; new technical choices need approval.
 - Setup/adopt→selected slice/roadmap→triage/context→spec+clarify approval→plan+tasks approval→tests/build→review/owner acceptance→archive/learnings. Internal tasks; minimum agreed behavior, no guessed defaults/automatic next slice.
