@@ -31,23 +31,34 @@ Resume uses brief block/task state checked against current files/evidence; check
 Installed copies need reinstall. Existing project templates stay in their structure/language; do not overwrite custom rules or migrate other repos. Missing artifact/templates sections are reported and skipped. New prose uses constitution Language:, else latest recognizable user language, then existing change artifacts; if neither exists ask once, fall back to English and say so if unanswered. Existing artifacts keep their prose/structure; chat follows user, fixed verdicts follow structure. Language may be a code/name; empty/unknown is undeclared.
 
 ## Stages
-| Stage | Skill | Role (top 1%) | Gate | Approval |
-|---|---|---|---|---|
-| Setup | sdd-init | Tech lead | specs/ and templates created | Yes |
-| −1 Adoption (mandatory for existing code) | sdd-adopt | Architect | Constitution/critical paths; module baselines with file:line; half-wired proposals | Yes |
-| Entry (Factory v2 work) | sdd-slice | Product manager | Propose useful vertical slices, roadmap order/dependencies; select one | Owner selection |
-| 0 Triage | sdd-triage | Tech lead | Size/owner/ID/DoD, critical if uncertain | Yes |
-| 1 Context | sdd-context | Senior engineer | Current code evidence and unknowns | — |
-| 2 Spec | sdd-spec | Product manager | >=5 questions, one at a time; EARS, 4 scenario types or justified n/a, exclusions, no code references | Continue to clarify |
-| 2.5 Clarify | sdd-clarify | QA | Auto-audit/fix grounded gaps; ask user decisions; zero high/medium; re-audit edits | Approve clarified spec |
-| 3 Plan | sdd-plan | Architect | All RFs, rejected alternatives, constitution validated | Continue to tasks |
-| 4 Tasks | sdd-tasks | Tech lead | Functional blocks with internal tasks, RFs, dependencies, refs and checks; no time-box split | Approve HOW + blocks/tasks |
-| 4.5 Tests first | sdd-tests | Testing engineer | Block scenario-ID tests, intended-red evidence; whole-change gaps remain explicit | Recorded red evidence; owner decisions |
-| 5 Implement | sdd-implement | Senior developer | Whole approved block; combined diff review here or in Verify for two-file stories; green before completion | Applicable block review + each commit |
-| 6 Verify | sdd-verify | QA | Scenario/test/result table, global diff/contracts, cross-layer, critical DoD, reviewer verdicts, approval decision, verdict | User closes |
-| 7 Archive | sdd-archive | Documenting engineer | Archive/capabilities/baselines current, half-wired registered, learnings proposed | Yes |
+| Stage | Skill | Department | Role (top 1%) | Gate | Approval |
+|---|---|---|---|---|---|
+| Setup | sdd-init | Understand | Tech lead | specs/ and templates created | Yes |
+| −1 Adoption (mandatory for existing code) | sdd-adopt | Understand | Architect | Constitution/critical paths; module baselines with file:line; half-wired proposals | Yes |
+| Entry (Factory v2 work) | sdd-slice | Understand | Product manager | Propose useful vertical slices, roadmap order/dependencies; select one | Owner selection |
+| 0 Triage | sdd-triage | Understand | Tech lead | Size/owner/ID/DoD, critical if uncertain | Yes |
+| 1 Context | sdd-context | Understand | Senior engineer | Current code evidence and unknowns | — |
+| 2 Spec | sdd-spec | Understand | Product manager | >=5 questions, one at a time; EARS, 4 scenario types or justified n/a, exclusions, no code references | Continue to clarify |
+| 2.5 Clarify | sdd-clarify | Understand | QA | Auto-audit/fix grounded gaps; ask user decisions; zero high/medium; re-audit edits | Approve clarified spec |
+| 3 Plan | sdd-plan | Design | Architect | All RFs, rejected alternatives, constitution validated | Continue to tasks |
+| 4 Tasks | sdd-tasks | Design | Tech lead | Functional blocks with internal tasks, RFs, dependencies, refs and checks; no time-box split | Approve HOW + blocks/tasks |
+| 4.5 Tests first | sdd-tests | Build | Testing engineer | Block scenario-ID tests, intended-red evidence; whole-change gaps remain explicit | Recorded red evidence; owner decisions |
+| 5 Implement | sdd-implement | Build | Senior developer | Whole approved block; combined diff review here or in Verify for two-file stories; green before completion | Applicable block review + each commit |
+| 6 Verify | sdd-verify | Verify | QA | Scenario/test/result table, global diff/contracts, cross-layer, critical DoD, reviewer verdicts, approval decision, verdict | User closes |
+| 7 Archive | sdd-archive | Learn | Documenting engineer | Archive/capabilities/baselines current, half-wired registered, learnings proposed | Yes |
 
 Support: sdd-resume (new session), sdd-change (requirements: spec first), sdd-legacy-review (@legacy), sdd-explain (explain.md summary/Mermaid/walkthrough/RF mapping; archive proposes when warranted). Readonly agents: sdd-explorer for context/adoption; sdd-reviewer for clarification/verification/independent review; sdd-approver for the delivery decision. Writable agent: sdd-builder implements one approved block from a fresh context. Optional [architecture](../architecture/README.md)/[frontend](../frontend/README.md)/[design](../design/README.md)/[security](../security/README.md) reviewers get diff/constraints; frontend only for .tsx/.jsx/app/; missing packs are reported and checks still performed.
+
+## Software lane
+The factory always runs the five departments; the lane defines what each one does. This is the table of the software lane; a new lane brings its own table and keeps the department names. Work is named by department, never by spec ID.
+| Department | Stations (skills) | Exit |
+|---|---|---|
+| Understand | sdd-init, sdd-adopt, sdd-slice, sdd-triage, sdd-context, sdd-spec, sdd-clarify | Owner approves WHAT |
+| Design | sdd-plan, sdd-tasks | Owner approves HOW, blocks and tasks |
+| Build | sdd-tests, sdd-implement | Red evidence recorded; block green and reviewed |
+| Verify | sdd-verify | Owner accepts the slice |
+| Learn | sdd-archive | Repo and learnings current; next slice owner-selected |
+Support (`sdd-resume`, `sdd-explain`, `sdd-explorer`, `sdd-reviewer`) takes the department of its caller or of the work in progress.
 
 ## Review stations
 Triage proposes the review profile of each change: conformance (`sdd-reviewer`) and quality/architecture (`architecture-reviewer`), plus the frontend reviewer for frontend code, security reviewer for sensitive paths and interface reviewer for rendered screens; the project constitution can force more. Before them the caller runs `rigorkit script rules-check` and passes its output or notice to the architecture and frontend reviewers. After the builder, the enabled reviewers run together, each with the same references and no other reviewer's report. Their corrections are re-reviewed together once, then the change escalates to the owner. sdd-approver aggregates the verdicts into approved, needs human or failed, and the owner closes the change. Interface improvements never block; an interface defect blocks only when the same change does not correct it.
