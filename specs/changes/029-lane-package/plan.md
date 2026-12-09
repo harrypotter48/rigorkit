@@ -6,7 +6,7 @@
 - `lib/doctor.sh` walks project records (`:76-93`) and reports custom packs that shadow official ones (`:42-46`).
 - `bin/rigorkit:69-78` dispatches one arm per command; each documented command has `help/<cmd>.txt` and the man page is generated from help (`tools/generate-man.mjs`).
 - The software lane table is prose in `packs/sdd/README.md:52-60`; `.rigorkit/project.yaml` is read only by agents (`core-context`).
-- The test fixtures copy a fixed list of clone entries (`tools/test/rigorkit-fixture.mjs:11`).
+- The shared test fixtures copy a fixed list of clone entries (`tools/test/rigorkit-fixture.mjs:11`); the new test copies `lanes/` itself instead of editing them.
 
 ## Structure by layer / module
 | Layer / module | Change | RFs covered |
@@ -19,7 +19,6 @@
 | `lib/doctor.sh`, `help/doctor.txt` | Notice for projects without a lane; custom lane shadow; help wording | RF-6, RF-7, RF-9 |
 | `help/*.txt`, `install.sh`, `lib/*.sh` | Words visible to the owner: stations, not skills | RF-9 |
 | `packs/sdd/README.md` | Lane table stays, now declared as generated from the definition | RF-2 |
-| `tools/test/rigorkit-fixture.mjs` | Clone copies include `lanes` | all |
 | `tools/test/029-lane.test.mjs` | New tests for every scenario | all |
 | `CHANGELOG.md`, `specs/capabilities/factory-lanes/spec.md` | At archive: new contract RF-21 | — |
 
@@ -49,7 +48,7 @@ lane_validate(file): collect every problem, never stop at the first:
   print "lane <name>: <cause>" per problem to stderr; non-zero if any
 install --lane: find -> validate -> PACKS=lane packs -> existing flow; --dry-run validates too; --lane with --pack is an error
 doctor: for each project record, read <project>/.rigorkit/project.yaml; no `lane:` line -> one notice (not an issue: exit status unchanged)
-lane set: validate lane -> compute new project.yaml -> print unified diff -> ask y/N on the terminal (stdin) -> write
+lane set: project dir must exist ("project directory not found") -> validate lane -> compute new project.yaml -> print diff -> read y/N from stdin -> write
 ```
 
 ## Contracts
@@ -61,7 +60,7 @@ lane set: validate lane -> compute new project.yaml -> print unified diff -> ask
 - Stations are skill folders only; agents stay specialists listed by their pack, so the definition stays one list per department.
 - The lane never overrides rules and holds no gates yet (INV-4, INV-6): rejected a richer schema until a second lane proves it.
 - `doctor` notice does not raise the exit status: assuming software is valid behavior (INV-3), and 12 projects would otherwise fail `doctor` forever.
-- `lane set` confirms on stdin; without a terminal it refuses unless `--yes` is given. Rejected: silent write.
+- `lane set` shows the diff and reads y/N from stdin; end of input means no. Rejected: silent write.
 - `--lane` + `--pack` rejected as ambiguous, not merged.
 
 ## Constitution
