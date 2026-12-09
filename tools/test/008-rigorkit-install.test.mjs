@@ -62,6 +62,9 @@ function renderedCommand(text) {
   return m ? m[1] : null;
 }
 const mode = file => (statSync(file).mode & 0o777).toString(8);
+// AMEND-029-A: 029 words the closing note and the --list stations as the factory does and lists lanes first; the 0.1.0 baseline keeps its old wording.
+const asFactory = text => text.replace('ask your agent to run the sdd-init skill.', 'ask your agent to start the factory with sdd-init.').replace(/^ {2}skill {2}/gm, '  station  ');
+const withoutLanes = text => text.replace(/^lanes {2}.*\n/m, '');
 
 // --- RF-3 / RF-46: same behavior as Baseline 0.1.0 except the RF-3 exceptions -----------
 test('RF-3.H1: project install gives the same files and output as Baseline 0.1.0', t => {
@@ -72,7 +75,7 @@ test('RF-3.H1: project install gives the same files and output as Baseline 0.1.0
   const o = b.run(['--pack', 'sdd', '--agent', 'claude', '--project', p2]);
   assert.equal(r.status, 0, r.out); assert.equal(o.status, 0, o.out);
   assert.equal(norm(snapshot(p1), { clone: s.clone, HOME: s.HOME, project: p1 }), norm(snapshot(p2), { clone: b.clone, HOME: b.HOME, project: p2 }));
-  assert.equal(norm(r.out, { clone: s.clone, HOME: s.HOME, project: p1 }), norm(o.out, { clone: b.clone, HOME: b.HOME, project: p2 }));
+  assert.equal(norm(r.out, { clone: s.clone, HOME: s.HOME, project: p1 }), norm(asFactory(o.out), { clone: b.clone, HOME: b.HOME, project: p2 }));
 });
 
 test('RF-3.E1: --dry-run --global prints planned writes and writes nothing (INV-1)', t => {
@@ -91,7 +94,7 @@ test('RF-3.E2: --version and --list without custom packs match Baseline 0.1.0', 
   for (const args of [['--version'], ['--list']]) {
     const r = s.rk(args), o = b.run(args);
     assert.equal(r.status, o.status, args[0]);
-    assert.equal(norm(r.out, { clone: s.clone, HOME: s.HOME }), norm(o.out, { clone: b.clone, HOME: b.HOME }), args[0]);
+    assert.equal(norm(withoutLanes(r.out), { clone: s.clone, HOME: s.HOME }), norm(asFactory(o.out), { clone: b.clone, HOME: b.HOME }), args[0]);
   }
 });
 
