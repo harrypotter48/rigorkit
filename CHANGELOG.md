@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1
+Global rules: changed
+New packs: none
+
+- The five departments (Understand, Design, Build, Verify, Learn) are now the visible flow: every update opens with `Department · actions` and closes with `result → next dept/approval`, and work is never labelled by spec ID, stage number or skill name. The SDD README maps each department to its stations in a software lane table, `sdd-resume` reports the department first, and the project template carries the same rule. A toolkit test fails when an SDD skill or agent does not declare its department.
+
 ## 0.9.0
 Global rules: unchanged
 New packs: none
