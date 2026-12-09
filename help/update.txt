@@ -36,13 +36,13 @@ Questions (each one writes only on a yes; anything else is a no):
 Writes:
   ~/.rigorkit (except custom/), its git data and ~/.local/state/rigorkit/
   ~/.zshrc, ~/.bashrc, ~/.bash_profile            startup block, with a <file>.rigorkit.bak backup
-  registered projects                             skill and agent copies, .rigorkit-version and the
+  registered projects                             station and agent copies, .rigorkit-version and the
                                                   backlog.md rename; never committed or staged
   ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.config/opencode/AGENTS.md
                                                   global rules, between rigorkit markers,
                                                   with a <file>.rigorkit.bak backup
   ~/.claude, ~/.agents, ~/.codex, ~/.cursor, ~/.config/opencode
-                                                  global skills and agents
+                                                  global stations and agents
   ~/.local/share/rigorkit/scripts                 old scripts it removes
 
 Update check (at shell start and when rigorkit runs, at most once per period),

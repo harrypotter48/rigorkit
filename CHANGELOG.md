@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0
+Global rules: unchanged
+New packs: none
+
+- A lane is now a package: `lanes/<name>/lane.yaml` lists the packs of the lane and maps the five departments to their stations. `rigorkit install --lane software` installs by lane, validates the definition before writing anything (also with `--dry-run`) and records the lane; `--list` shows lanes first. Your own lanes in the custom folder replace the official one of the same name.
+- `rigorkit doctor` flags a project with no declared lane and prints the command to fix it. `rigorkit lane set <lane> --project <dir>` declares the lane with a diff and a confirmation. A lane with a problem stops with nothing written and a clear error.
+- Everything the installer, `doctor` and the help print now speaks of factory, lanes, departments and stations instead of skills.
+
 ## 0.9.1
 Global rules: changed
 New packs: none

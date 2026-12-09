@@ -55,6 +55,7 @@ record_valid() { # file [header]: that header (default global) plus the lines it
     proj && $1=="dev" && NF==2 && $2 ~ /^\// { next }
     $1=="version" && NF==2 && $2 ~ /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ { next }
     $1=="pair" && NF==3 { next }
+    $1=="lane" && NF==2 && $2 ~ /^[a-z][a-z0-9-]*$/ { next }
     $1=="copy" && NF==7 && ($2=="skill" || $2=="agent") { next }
     !proj && $1=="rules" && NF==5 { next }
     { bad=1 } END { exit (bad || NR == 0 || (proj && np != 1)) }' "$1" 2>/dev/null

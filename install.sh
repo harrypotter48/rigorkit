@@ -21,12 +21,14 @@ RULES_ONLY_SUPPORTED=1
 
 ROOT="$(cd "$(dirname "$0")" && pwd -P)"
 . "$ROOT/lib/output.sh"   # 021: source only the running installer, including staged-data previews
-PACKS=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; WITH_DEVBOOSTER=0; DEVBOOSTER_VERSION=""; DB_VERSION_GIVEN=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""; HARNESS=0; UNHARNESS=0
+PACKS=""; LANE=""; AGENTS=""; SCOPE="project"; DEST="$PWD"; FORCE=0; DRY=0; WITH_DEVBOOSTER=0; DEVBOOSTER_VERSION=""; DB_VERSION_GIVEN=0; UNINSTALL=0; RULES_ONLY=0; SCOPE_GIVEN=""; HARNESS=0; UNHARNESS=0
 MODELS="${RIGORKIT_MODELS:-$HOME/.config/rigorkit/models}"
 CUSTOM="$HOME/.rigorkit/custom"
 RENDER_ROOT="${RK_RENDER_ROOT:-$ROOT}"   # internal: rigorkit update stages an install that names the real clone
 RENDER="'$RENDER_ROOT/bin/rigorkit'"   # rules placeholder {{RIGORKIT}} -> this clone's rigorkit, single-quoted
 PACKS_ROOT="${RK_PACKS_ROOT:-$ROOT}"   # internal: rigorkit update --dry-run stages a release's packs with this code
+LANE_ROOT="$PACKS_ROOT"; LANE_CUSTOM="$CUSTOM"
+. "$ROOT/lib/lane-def.sh"   # 029: lane definitions, custom lanes first
 
 usage() { rk_helpfile "$ROOT/help/install.txt"; exit "${1:-0}"; }
 die() { echo "error: $*" | rk_present error >&2; exit 1; }
@@ -71,6 +73,7 @@ for arg in "$@"; do case "$arg" in -h|--help) usage 0 ;; esac; done
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --lane) LANE="${2:-}"; shift 2 ;;
     --pack) PACKS="${2:-}"; shift 2 ;;
     --agent) AGENTS="${2:-}"; shift 2 ;;
     --project) SCOPE="project"; SCOPE_GIVEN="project"; DEST="${2:-}"; shift 2 ;;
@@ -88,6 +91,13 @@ while [ $# -gt 0 ]; do
     --list)
       echo "rigorkit $VERSION (local)" | rk_present heading
       echo "installed  project: $(version_or_none "$PWD/.rigorkit-version")  global: $(version_or_none "$HOME/.rigorkit-version")"
+      echo "lanes  (install --lane <name> installs the packs a lane uses)" | rk_present heading
+      for n in $(lane_names); do
+        if [ -d "$LANE_CUSTOM/lanes/$n" ] && [ -d "$LANE_ROOT/lanes/$n" ]; then echo "$n  (custom, replaces the official lane)"
+        elif [ -d "$LANE_CUSTOM/lanes/$n" ]; then echo "$n  (custom)"
+        else echo "$n"; fi
+        lf="$(lane_file "$n")" && echo "  packs  $(lane_list "$lf" packs | paste -sd, - | sed 's/,/, /g')"
+      done
       echo "all  (every pack below)" | rk_present heading
       scan_custom
       for p in $(all_packs); do
@@ -95,7 +105,7 @@ while [ $# -gt 0 ]; do
         if ! is_custom "$p"; then echo "$p"
         elif [ -d "$PACKS_ROOT/packs/$p" ]; then echo "$p  (custom, replaces the official pack)"
         else echo "$p  (custom)"; fi
-        for s in "$d"/skills/*/; do [ -d "$s" ] && echo "  skill  $(basename "$s")"; done
+        for s in "$d"/skills/*/; do [ -d "$s" ] && echo "  station  $(basename "$s")"; done
         for a in "$d"/agents/*.md; do [ -f "$a" ] && echo "  agent  $(basename "$a" .md)"; done
         [ -f "$d/rules.md" ] && echo "  rules  (global only)"
         for x in "$d"/scripts/*; do [ -f "$x" ] && echo "  script $(basename "$x")"; done
@@ -110,6 +120,12 @@ if [ "$DB_VERSION_GIVEN" -eq 1 ]; then
   [ "$WITH_DEVBOOSTER" -eq 1 ] || die "--devbooster-version needs --with-devbooster"
 fi
 [ "$RULES_ONLY" -eq 0 ] || [ "$SCOPE_GIVEN" = global ] || die "--rules-only needs --global (rules install only in the global scope)"
+if [ -n "$LANE" ]; then   # 029: a lane installs the packs it uses; an invalid lane stops before anything is written
+  [ -z "$PACKS" ] || die "--lane and --pack cannot be combined"
+  [ "$UNINSTALL" -eq 0 ] || die "--lane cannot be combined with --uninstall-rules"
+  lane_resolve "$LANE" || exit 1
+  PACKS="$(lane_list "$LANE_FILE" packs | paste -sd, -)"
+fi
 [ -n "$PACKS" ] || [ "$UNINSTALL" -eq 1 ] || [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ] || usage 1
 case ",$PACKS," in
   ",all,") scan_custom; PACKS="$(all_packs | paste -sd, -)" ;;
@@ -184,6 +200,7 @@ record_valid() { # file [header]: that header (default global) plus the lines it
     proj && $1=="dev" && NF==2 && $2 ~ /^\// { next }
     $1=="version" && NF==2 && $2 ~ /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ { next }
     $1=="pair" && NF==3 { next }
+    $1=="lane" && NF==2 && $2 ~ /^[a-z][a-z0-9-]*$/ { next }
     $1=="copy" && NF==7 && ($2=="skill" || $2=="agent") { next }
     !proj && $1=="rules" && NF==5 { next }
     { bad=1 } END { exit (bad || NR == 0 || (proj && np != 1)) }' "$1" 2>/dev/null
@@ -224,8 +241,9 @@ rec_write() { # merge REC_NEW into the record: new copies replace old ones, "=" 
   [ -f "$REC" ] && old="$REC"
   ( umask 077; mkdir -p "$REC_DIR" ) 2>/dev/null || true
   tmp="$( ( umask 077; mktemp "$REC.XXXXXX" ) 2>/dev/null )" || { rec_warn; return 0; }
-  if { cat "$old"; echo '@@new@@'; cat "$REC_NEW"; } | awk -F'\t' -v OFS='\t' -v ver="$VERSION" -v hdr="$REC_HDR" -v rpath="$REC_PATH" -v rdev="$REC_DEV" '
+  if { cat "$old"; echo '@@new@@'; cat "$REC_NEW"; } | awk -F'\t' -v OFS='\t' -v ver="$VERSION" -v hdr="$REC_HDR" -v rpath="$REC_PATH" -v rdev="$REC_DEV" -v lane="$LANE" '
       $0 == "@@new@@" { neu = 1; next }
+      $1 == "lane" { if (!neu) ol = $2; next }
       $1 == "path" || $1 == "dev" { next }
       $1 == "version" { if (!neu) v = $2; next }
       $1 == "pair" { k = $2 FS $3; if (!(k in P)) { P[k] = 1; po[++np] = k }; next }
@@ -237,6 +255,7 @@ rec_write() { # merge REC_NEW into the record: new copies replace old ones, "=" 
       $1 == "rules" { k = $4 FS $3 FS $2; if (!(k in R)) ro[++nr] = k; R[k] = $0; next }
       END { print hdr; if (rpath != "") print "path", rpath; if (rdev != "") print "dev", rdev
         print "version", ((v != "" && rpath == "") ? v : ver)
+        l = (lane != "") ? lane : ol; if (l != "") print "lane", l
         for (i = 1; i <= np; i++) { split(po[i], a, FS); print "pair", a[1], a[2] }
         for (i = 1; i <= nc; i++) print C[co[i]]
         for (i = 1; i <= nr; i++) print R[ro[i]] }' > "$tmp" && mv -f "$tmp" "$REC"; then return 0; fi
@@ -567,9 +586,9 @@ if [ "$WITH_DEVBOOSTER" -eq 1 ]; then
 fi
 
 if [ "$RULES_ONLY" -eq 0 ] && has_agent claude && { has_agent cursor || has_agent opencode; }; then
-  display warning "note: Cursor and OpenCode also read .claude/skills; with both folders present they may list each skill twice."
+  display warning "note: Cursor and OpenCode also read .claude/skills; with both folders present they may list each station twice."
 fi
 case ",$PACKS," in
-  *",sdd,"*) if [ "$RULES_ONLY" -eq 1 ]; then display success "done."; else display success "done. Next, in your repo: ask your agent to run the sdd-init skill."; fi ;;
+  *",sdd,"*) if [ "$RULES_ONLY" -eq 1 ]; then display success "done."; else display success "done. Next, in your repo: ask your agent to start the factory with sdd-init."; fi ;;
   *) display success "done." ;;
 esac

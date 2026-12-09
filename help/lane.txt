@@ -1,0 +1,24 @@
+Usage: rigorkit lane set <lane> --project <dir>
+
+Declares which lane a project works in. A lane is the production line of the
+factory for one kind of work; it says which stations run in each of the five
+departments (Understand, Design, Build, Verify, Learn). A project that declares
+no lane is treated as the software lane, and rigorkit doctor says so.
+
+The change to <dir>/.rigorkit/project.yaml is shown first and written only
+after you answer y; any other answer, or no answer, writes nothing. Other
+lines of the file are kept. A lane that does not exist or is invalid, or a
+folder that does not exist, writes nothing and fails with an error.
+
+Options:
+  --project <dir>       The project folder to declare the lane in
+  --help, -h            Show this help
+
+Examples:
+  rigorkit lane set software --project ~/code/app
+
+Writes:
+  <dir>/.rigorkit/project.yaml                    the lane line, after you confirm
+
+Exit status: 0 when written or declined, 1 for an invalid lane or project,
+2 for invalid arguments.

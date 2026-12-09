@@ -1,0 +1,10 @@
+schema: 1
+name: software
+description: Delivery of software with specs, frozen tests, reviews and owner approvals.
+packs: [core, sdd, security, architecture, frontend, design]
+departments:
+  understand: [sdd-init, sdd-adopt, sdd-slice, sdd-triage, sdd-context, sdd-spec, sdd-clarify]
+  design: [sdd-plan, sdd-tasks]
+  build: [sdd-tests, sdd-implement]
+  verify: [sdd-verify]
+  learn: [sdd-archive]

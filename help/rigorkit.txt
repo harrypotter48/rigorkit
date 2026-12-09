@@ -5,6 +5,8 @@ Commands:
   update [--dry-run]     Move to the newest release and refresh your global scope
   scan [<folder>...]     Find installed projects and register them for updates
   doctor                 Report versions, edited copies and problems (read-only)
+  lane set <lane> --project <dir>
+                         Declare the lane of a project, after showing the change
   script <name> [args]   Run a helper script, custom first, then official
   help [<command>]       Show this list, or the help of one command
 

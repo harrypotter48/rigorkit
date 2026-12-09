@@ -11,6 +11,8 @@ Commands:
   update [\-\-dry\-run]     Move to the newest release and refresh your global scope
   scan [<folder>...]     Find installed projects and register them for updates
   doctor                 Report versions, edited copies and problems (read\-only)
+  lane set <lane> \-\-project <dir>
+                         Declare the lane of a project, after showing the change
   script <name> [args]   Run a helper script, custom first, then official
   help [<command>]       Show this list, or the help of one command
 
@@ -22,25 +24,31 @@ Colors are shown only in terminals. Set NO_COLOR=1 or TERM=dumb to disable them.
 .fi
 .SH INSTALL
 .nf
-Usage: rigorkit install \-\-pack <packs> \-\-agent <agents> [\-\-project <dir> | \-\-global] [options]
+Usage: rigorkit install \-\-lane <lane> \-\-agent <agents> [\-\-project <dir> | \-\-global] [options]
+       rigorkit install \-\-pack <packs> \-\-agent <agents> [\-\-project <dir> | \-\-global] [options]
        ./install.sh <same options>
 
-Installs packs (skills, agents and, with \-\-global, rules) into each coding
-agent's folders. Packs come from this clone and from ~/.rigorkit/custom/packs;
-a custom pack replaces the official pack with the same name.
+Installs the factory for a lane: its packs, with the stations and agents that
+run each department and, with \-\-global, the rules, into each coding agent's
+folders. A lane comes from this clone and from ~/.rigorkit/custom/lanes; a custom
+lane replaces the official lane with the same name. A lane that names a pack or
+a station that does not exist stops the install before anything is written.
+Packs can still be installed one by one with \-\-pack; they come from this clone
+and from ~/.rigorkit/custom/packs, and a custom pack replaces the official one.
 
 Options:
+  \-\-lane <lane>         Install the packs of a lane, for example software (not with \-\-pack)
   \-\-pack <packs>        Comma\-separated packs, or 'all' (official and custom)
   \-\-agent <agents>      Comma\-separated: claude, codex, cursor, opencode
   \-\-project <dir>       Install into a project folder (default: current folder)
   \-\-global              Install into your home folder, including global rules
-  \-\-force               Overwrite skills and agents that already exist
+  \-\-force               Overwrite stations and agents that already exist
   \-\-dry\-run             Print what would change; write nothing
   \-\-with\-devbooster     Install the optional DevBooster CLI: the latest release of the accepted major
                         (1 at first, at least 1.1.0) from the public repository, after a compatibility check
   \-\-devbooster\-version <X.Y.Z>
                         With \-\-with\-devbooster: install exactly that release and accept its major
-  \-\-rules\-only          With \-\-global: install only the pack rules, no skills or agents
+  \-\-rules\-only          With \-\-global: install only the pack rules, no stations or agents
   \-\-uninstall\-rules     Remove rigorkit rule blocks from the global rule files
   \-\-harness             With \-\-project: add rigorkit's harness for the selected agents among claude,
                         codex and opencode (cursor has none). Claude: hooks in .claude/settings.json.
@@ -50,24 +58,25 @@ Options:
                         settings and one .rigorkit.bak backup; node required
   \-\-uninstall\-harness   Remove only the hooks and rules that \-\-harness added
   \-\-version             Print the version of this clone
-  \-\-list                List packs and what each one installs
+  \-\-list                List lanes, then packs and what each one installs
   \-\-help, \-h            Show this help
 
 Examples:
+  rigorkit install \-\-lane software \-\-agent claude \-\-project ~/code/app
   rigorkit install \-\-pack core,sdd \-\-agent claude \-\-global
   rigorkit install \-\-pack all \-\-agent claude,codex \-\-project ~/code/app \-\-dry\-run
   rigorkit install \-\-uninstall\-rules \-\-agent claude
   rigorkit install \-\-harness \-\-agent claude,codex,opencode \-\-project ~/code/app \-\-dry\-run
 
 Writes:
-  <scope>/.claude/skills, <scope>/.agents/skills   skills
+  <scope>/.claude/skills, <scope>/.agents/skills   stations
   <scope>/.claude/agents, .cursor/agents, .codex/agents, .opencode/agents
                                                   agents (OpenCode global: ~/.config/opencode/agents)
   <scope>/.rigorkit\-version                       installed version
   ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.config/opencode/AGENTS.md
                                                   global rules, between rigorkit markers,
                                                   with a <file>.rigorkit.bak backup
-  ~/.local/state/rigorkit/global                  with \-\-global: what was installed, for rigorkit update
+  ~/.local/state/rigorkit/global                  with \-\-global: what was installed and its lane, for rigorkit update
   <scope> is the project folder, or your home folder with \-\-global.
 .fi
 .SH UPDATE
@@ -110,13 +119,13 @@ Questions (each one writes only on a yes; anything else is a no):
 Writes:
   ~/.rigorkit (except custom/), its git data and ~/.local/state/rigorkit/
   ~/.zshrc, ~/.bashrc, ~/.bash_profile            startup block, with a <file>.rigorkit.bak backup
-  registered projects                             skill and agent copies, .rigorkit\-version and the
+  registered projects                             station and agent copies, .rigorkit\-version and the
                                                   backlog.md rename; never committed or staged
   ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.config/opencode/AGENTS.md
                                                   global rules, between rigorkit markers,
                                                   with a <file>.rigorkit.bak backup
   ~/.claude, ~/.agents, ~/.codex, ~/.cursor, ~/.config/opencode
-                                                  global skills and agents
+                                                  global stations and agents
   ~/.local/share/rigorkit/scripts                 old scripts it removes
 
 Update check (at shell start and when rigorkit runs, at most once per period),
@@ -177,7 +186,10 @@ the clone's version and local changes, custom scripts and packs that shadow
 official ones, the global record's version with its edited or missing copies
 and packs no longer shipped, and for every registered project its version,
 whether it is outdated, installed from a development clone, has edited
-copies, or no longer exists.
+copies, or no longer exists. A project that declares no lane is noted as
+assuming the software lane, with the command that declares it; that note
+changes nothing and does not make doctor exit 1. A custom lane that
+replaces an official one is reported.
 
 The only repair is the execute bit of official helper scripts in the clone;
 custom scripts are only reported.
@@ -194,6 +206,33 @@ Writes:
 Exit status: 0 when nothing needs attention, 1 when something does
 (outdated, edited, missing, shadowing, local changes, unreadable records,
 packs recorded but no longer shipped),
+2 for invalid arguments.
+.fi
+.SH LANE
+.nf
+Usage: rigorkit lane set <lane> \-\-project <dir>
+
+Declares which lane a project works in. A lane is the production line of the
+factory for one kind of work; it says which stations run in each of the five
+departments (Understand, Design, Build, Verify, Learn). A project that declares
+no lane is treated as the software lane, and rigorkit doctor says so.
+
+The change to <dir>/.rigorkit/project.yaml is shown first and written only
+after you answer y; any other answer, or no answer, writes nothing. Other
+lines of the file are kept. A lane that does not exist or is invalid, or a
+folder that does not exist, writes nothing and fails with an error.
+
+Options:
+  \-\-project <dir>       The project folder to declare the lane in
+  \-\-help, \-h            Show this help
+
+Examples:
+  rigorkit lane set software \-\-project ~/code/app
+
+Writes:
+  <dir>/.rigorkit/project.yaml                    the lane line, after you confirm
+
+Exit status: 0 when written or declined, 1 for an invalid lane or project,
 2 for invalid arguments.
 .fi
 .SH SCRIPT

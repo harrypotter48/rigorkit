@@ -5,6 +5,8 @@
 set -uo pipefail
 CODE="$(cd "$(dirname "$0")/.." && pwd -P)"
 . "$CODE/lib/common.sh"
+LANE_ROOT="$CODE"; LANE_CUSTOM="$CODE/custom"
+. "$CODE/lib/lane-def.sh"   # 029: project lanes and custom lane shadows
 STATE="$HOME/.local/state/rigorkit"
 REC="$STATE/global"
 ISSUES=0
@@ -43,6 +45,11 @@ if [ -d "$c" ]; then
     [ -d "$f" ] || continue
     n="$(basename "$f")"
     [ -d "$CODE/packs/$n" ] && issue "custom pack $n shadows the official one"
+  done
+  for f in "$c"/lanes/*/; do
+    [ -d "$f" ] || continue
+    n="$(basename "$f")"
+    [ -d "$CODE/lanes/$n" ] && issue "custom lane $n shadows the official one"
   done
 fi
 
@@ -89,6 +96,15 @@ if [ -d "$STATE/projects" ] && [ ! -L "$STATE/projects" ]; then
     [ "$ne" -gt 0 ] && { line="$line $ne edited"; attn=1; }
     [ "$nm" -gt 0 ] && { line="$line $nm missing copies"; attn=1; }
     if [ "$attn" -eq 1 ]; then issue "$line"; else display_safe heading "$line"; fi
+    # 029 RF-7: a project that declares no lane is treated as software; say so, give the command, never change anything.
+    if lane="$(project_lane "$p")"; then
+      if [ -z "$lane" ]; then
+        q="$p"; case "$p" in *[!A-Za-z0-9/._-]*) q="'$(printf '%s' "$p" | sed "s/'/'\\\\''/g")'" ;; esac
+        display_safe warning "  no lane declared, assuming software · declare it: rigorkit lane set software --project $q"
+      fi
+    else
+      issue "  $p/.rigorkit/project.yaml cannot be read"
+    fi
   done
 fi
 

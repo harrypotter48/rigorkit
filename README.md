@@ -39,10 +39,10 @@ Keep only the behavior and constraints agreed for this slice. Missing informatio
 ### Execution boundary
 Agents may run existing, scoped unit and integration tests with Jest or equivalent tools. Browser sessions, Docker and end-to-end tests require an explicit request. Installation, build, lint, typecheck, migrations, seeds and deployment are not authorized by this testing permission. If a test requires unavailable services or restricted infrastructure, report it as pending; do not start the infrastructure. Stricter adopting-project rules still apply.
 
-Local skills/agents now carry this contract; setup includes frozen-test and lexical branch-trace checks. See the [execution and evidence details](packs/sdd/README.md#implemented-factory-checks) and [agency-agents adaptations](packs/sdd/agency-adaptations.md). Per-project adoption and actual model instruction-following need their own evidence. Existing installed copies require reinstall; both base reviewers remain enabled.
+Local stations and agents now carry this contract; setup includes frozen-test and lexical branch-trace checks. See the [execution and evidence details](packs/sdd/README.md#implemented-factory-checks) and [agency-agents adaptations](packs/sdd/agency-adaptations.md). Per-project adoption and actual model instruction-following need their own evidence. Existing installed copies require reinstall; both base reviewers remain enabled.
 
 ## Departments, lanes and packs
-A **department** is a common responsibility. A **lane** adapts those responsibilities to a work type. A **pack** distributes reusable skills and agents under `<pack>-<role>` names; it is neither a department nor an execution instance.
+A **department** is a common responsibility. A **lane** adapts those responsibilities to a work type. A **pack** distributes reusable stations and agents under `<pack>-<role>` names; it is neither a department nor an execution instance.
 
 | Department | Software work |
 |---|---|
@@ -83,7 +83,7 @@ Configuration is interpreted by the agent, not enforced by a new parser or runti
 
 | Pack | Contents |
 |---|---|
-| [core](packs/core/README.md) | Project initialization/context skills; global-only token-economy rules and test/error/JSON helpers |
+| [core](packs/core/README.md) | Project initialization and context stations; global-only token-economy rules and test/error/JSON helpers |
 | [sdd](packs/sdd/README.md) | Software process: specs, plan/tasks, test/build/review and learnings; templates/checks, three readonly agents and a builder |
 | [architecture](packs/architecture/README.md) | Layers/hexagonal, plugin registry, architecture review/audit |
 | [frontend](packs/frontend/README.md) | React/Next.js folders/names/routes/barrels, frontend review/audit |
@@ -96,10 +96,11 @@ New to rigorkit:
 ```bash
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/harrypotter48/rigorkit/main/tools/install-remote.sh)"
 ```
-On a terminal the installer asks one question: whether to also install the global rules of `core` (no skills) for the tools it finds (`~/.claude`, `$CODEX_HOME` or `~/.codex`, `~/.config/opencode`). Answer `n`, or set `RIGORKIT_NO_RULES=1`, to skip it. Open a new shell, then install the packs you need into a repository:
+On a terminal the installer asks one question: whether to also install the global rules of `core` (no stations) for the tools it finds (`~/.claude`, `$CODEX_HOME` or `~/.codex`, `~/.config/opencode`). Answer `n`, or set `RIGORKIT_NO_RULES=1`, to skip it. Open a new shell, then install the factory for a lane into a repository (the software lane installs the packs it uses):
 ```bash
-rigorkit install --pack core,sdd --agent claude --project ~/code/my-repo
+rigorkit install --lane software --agent claude --project ~/code/my-repo
 ```
+Packs can still be installed one by one (`rigorkit install --pack core,sdd ...`). A project declares its lane with `rigorkit lane set software --project ~/code/my-repo`; one that declares none is treated as software, and `rigorkit doctor` says so. Your own lanes live in `~/.rigorkit/custom/lanes/<name>/lane.yaml` and replace an official lane of the same name.
 Install more globally only if you want it (`rigorkit install --pack core,sdd --agent claude --global`); to add just the rules later: `rigorkit install --pack core --agent claude --global --rules-only`.
 In that repository ask your agent for `sdd-init` (or `sdd-adopt` for existing code), then for a feature start with `sdd-slice`.
 
@@ -119,7 +120,7 @@ rigorkit doctor
 `scan` lists the projects it found and asks once whether to register them with the suggested tools (`e` lets you choose per project; `--tools claude` answers without asking); project updates are never committed, so review them with git in each repository. On 0.2.0, first follow "Update from 0.2.0" below.
 
 ### Details
-One line clones the newest release into `~/.rigorkit` and enables the `rigorkit` command and `man rigorkit` in new zsh and bash shells. It installs no pack. On a terminal it also asks once whether to install only the global rules of `core` (a rules block with a `.rigorkit.bak` backup next to each existing file; never skills or agents); only after your yes does it run the clone's installer, once per tool, after checking that the clone and the instruction files are yours and not writable by others. A tool whose file already has the block is skipped (nothing to do); a block with a start marker but no end marker is reported, left untouched, and the run ends with a failure status; a relative `CODEX_HOME` is refused. The installer also writes `~/.rigorkit-version` and `~/.local/state/rigorkit/global`; preview any of it with `--dry-run`. Without a terminal on input and output (`curl … | sh`, a redirected output), with `RIGORKIT_NO_RULES` set to any non-empty value, or with no tool found, it prints the command to run later instead; a release too old to install rules alone says so and points to `rigorkit update`:
+One line clones the newest release into `~/.rigorkit` and enables the `rigorkit` command and `man rigorkit` in new zsh and bash shells. It installs no pack. On a terminal it also asks once whether to install only the global rules of `core` (a rules block with a `.rigorkit.bak` backup next to each existing file; never stations or agents); only after your yes does it run the clone's installer, once per tool, after checking that the clone and the instruction files are yours and not writable by others. A tool whose file already has the block is skipped (nothing to do); a block with a start marker but no end marker is reported, left untouched, and the run ends with a failure status; a relative `CODEX_HOME` is refused. The installer also writes `~/.rigorkit-version` and `~/.local/state/rigorkit/global`; preview any of it with `--dry-run`. Without a terminal on input and output (`curl … | sh`, a redirected output), with `RIGORKIT_NO_RULES` set to any non-empty value, or with no tool found, it prints the command to run later instead; a release too old to install rules alone says so and points to `rigorkit update`:
 ```bash
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/harrypotter48/rigorkit/main/tools/install-remote.sh)"
 ```
@@ -143,7 +144,7 @@ Once a day, when you open a terminal or run `rigorkit`, rigorkit checks in the b
 rigorkit update --dry-run
 rigorkit update
 ```
-`rigorkit update` moves `~/.rigorkit` to the newest release, prints the changelog of every version in between, and then asks before it rewrites your startup block, global rules, global skills and agents (edited copies one by one, with the diff), installs new packs or removes old scripts. A global install made before 0.3.0 has no record: run `rigorkit install --global --pack <packs> --agent <agents>` once (without `--force`) so updates can manage it.
+`rigorkit update` moves `~/.rigorkit` to the newest release, prints the changelog of every version in between, and then asks before it rewrites your startup block, global rules, global stations and agents (edited copies one by one, with the diff), installs new packs or removes old scripts. A global install made before 0.3.0 has no record: run `rigorkit install --global --pack <packs> --agent <agents>` once (without `--force`) so updates can manage it.
 
 ### Optional DevBooster integration
 
@@ -217,6 +218,7 @@ cd rigorkit
 ```
 | Option | Meaning |
 |---|---|
+| --lane software | Install the packs of a lane; not with --pack |
 | --pack sdd[,other] | Select packs; all cannot be combined with names |
 | --agent claude,codex,cursor,opencode | Target tools |
 | --project DIR | Install into repository; default current directory |
@@ -233,7 +235,7 @@ A clone you manage yourself (not `~/.rigorkit`) updates with `git pull` and `./i
 The version lives in `VERSION` at the repository root and is the only copy of it. The installer records the version it wrote in `.rigorkit-version` at the scope root (the project directory, or your home directory for a global install), and `--list` prints the local version next to the installed one. Without `--force` the installer never overwrites an installed copy, so a different installed version is reported instead of replaced.
 
 ## Destinations
-| Tool | Skills | Agents |
+| Tool | Stations | Agents |
 |---|---|---|
 | Claude Code | .claude/skills/ | .claude/agents/*.md |
 | Codex | .agents/skills/ | .codex/agents/*.toml |
