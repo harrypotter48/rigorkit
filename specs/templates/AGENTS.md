@@ -5,9 +5,9 @@
 - Unit/integration: `<existing scoped command>`.
 - Other: `<owner-run build/lint/typecheck/dev commands>`.
 ## Project process
-Load .rigorkit/project.yaml via core-context, else approved refs. No config=>defaults. Reuse valid refs; recheck edits/resume. Record dept/config rev/gaps. Config grants no authority or gate waivers. Missing required expertise/independence=>pending.
+Load .rigorkit/project.yaml via core-context, else approved refs. No config=>defaults. Reuse valid refs; recheck edits. Record dept/config/gaps. Config grants no authority/waivers. Missing required expertise/independence=>pending.
 Understand=triage/slice/context/spec; Design=plan+tasks; Build=tests+code; Verify=review/acceptance; Learn=archive. TDD can precede code.
-Label work by department, never by spec/change ID, stage number or skill name; an ID is only a reference. Skills internal.
+Open `Department · actions`; close `result → next`. Label work by department, never by spec/change ID, stage number or skill name; an ID is only a reference. Skills internal.
 ## Rules
 - Top 1% role; file:line facts. Rules once, active skill/RF/scenario/decision/contract refs; expand stale/missing impact, trace all writers/readers/instances.
 - Topic-search repo/optional vault at any station; reuse valid evidence, repo wins. Cite decisions/applicability; new technical choices need approval.
