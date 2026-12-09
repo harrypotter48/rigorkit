@@ -1,5 +1,5 @@
 # Spec 029 — The lane is a package
-> Status: draft · Tier: story · DoD: critical · Owner repo: rigorkit · Affected repos: rigorkit
+> Status: approved · Tier: story · DoD: critical · Owner repo: rigorkit · Affected repos: rigorkit
 > Origin: HU-23 — the software lane exists only as a table in the SDD README, so the installer, `doctor` and the agent cannot know what a lane is, and a second lane cannot be added without editing code.
 
 ## Context and goal
