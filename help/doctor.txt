@@ -5,7 +5,10 @@ the clone's version and local changes, custom scripts and packs that shadow
 official ones, the global record's version with its edited or missing copies
 and packs no longer shipped, and for every registered project its version,
 whether it is outdated, installed from a development clone, has edited
-copies, or no longer exists.
+copies, or no longer exists. A project that declares no lane is noted as
+assuming the software lane, with the command that declares it; that note
+changes nothing and does not make doctor exit 1. A custom lane that
+replaces an official one is reported.
 
 The only repair is the execute bit of official helper scripts in the clone;
 custom scripts are only reported.
