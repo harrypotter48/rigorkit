@@ -143,4 +143,8 @@ The software lane is declared in one definition file inside its own folder, sibl
 - None.
 
 ## Delivery evidence
-Pending.
+- Base `b5982ba` (docs: spec), plan/tasks `5ec0cb6`; test(red) `763de1d` (35 tests: 29 behavioral red, 6 regression guards; hash in `freeze.md`). Implementation `f86a5c2`; test(amend) `c16c233` (AMEND-029-A, four older tests, see `freeze.md`).
+- Full suite `node --test tools/test/*.test.mjs`: 992 tests, 988 pass, 0 fail, 2 skipped, 2 todo. `check-branch-trace --base b5982ba`: PASS. `check-scenarios --strict`: 36 scenarios. Content measurement: sdd 14520 ≤ 14521, no pack above baseline. `generate-man --check`: PASS.
+- Real-clone smoke: `install.sh --lane software --agent claude --project <tmp> --dry-run` lists the six packs and writes nothing; `--lane ../x` exits 1 with `invalid lane name`; `--list` shows lanes first.
+- Decisions taken under the delegation, to confirm at acceptance: the `doctor` notice does not change its exit status; `lane set` reads y/N from stdin (end of input means no); `--lane` with `--pack` is refused.
+- Not done: README sentence naming `lane.yaml` and the changelog entry (version bump at release); `check-frozen-tests` (no Test paths); `update` was not exercised with a lane install beyond the existing record tests; real global install not run.

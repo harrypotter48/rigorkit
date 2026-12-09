@@ -47,6 +47,7 @@ Read: spec RF-9; `help/*.txt`; the output strings of `install.sh` and `lib/*.sh`
 Preserve: identifiers, file and folder names, record kinds.
 Verify: full suite, `tools/measure-content.mjs`, `check-scenarios --strict`, `check-branch-trace`.
 Reviewers: sdd-reviewer.
-- [x] T8. Reword owner-visible texts to stations; README says the table is declared by the lane definition; changelog entry. (RF-2, RF-9) [docs · rigorkit]
+- [x] T8. Reword owner-visible texts to stations in help, `--list`, the closing note and README. (RF-2, RF-9) [docs · rigorkit]
+      Deferred, not done: a README sentence naming `lane.yaml` (sdd is at 14520/14521 and the 028 test pins the sentence) and the changelog entry (written with the version bump at release).
 
 Trace real dependencies; reuse valid evidence. No time-box/internal-task stops. Decisions/blockers/restricted checks→owner; [x] needs evidence, every commit approval. Final full spec/plan/diff/integration review; owner accepts each slice.
