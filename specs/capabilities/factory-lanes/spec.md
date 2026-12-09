@@ -51,6 +51,7 @@ rigorkit is a factory for verified work. Five common departments (Understand, De
 - RF-17: When a department needs a capability, the system reuses an available skill or agent by name, or assigns the activity to the main agent with its limits declared; a missing skill, missing evidence or missing review independence is reported as a gap, never as success.
 - RF-18: The evidence needed to accept a change is agreed before it is built; automated tests, examples and manual evaluation are told apart and unexecuted evidence stays pending.
 - RF-19: Any department consults only the relevant repo or vault sources, communicates the decisions it reuses with their source, and needs owner approval for a new technical choice or a cross-project promotion.
+- RF-20: Every user-facing update opens with the department and its actions and closes with its result and the next department or approval; work is labelled by department, never by spec or change ID, stage number or skill name; each lane carries a table mapping the fixed departments to its stations (the software lane in the SDD README), and every SDD skill and agent declares its department or takes the caller's (change 028).
 
 ## Scenario coverage
 The scenario definitions and their evidence live in the archived changes 004-factory-lanes (96 scenarios), 005-content-ratchet (32 scenarios) and 007-project-processes (32 scenarios). No live agent run has exercised the review stations yet: the manual scenarios of 004 remain pending until a real change goes through the factory.
