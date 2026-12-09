@@ -10,7 +10,7 @@ lane_error() { printf 'error: lane %s: %s\n' "$1" "$2" | rk_present error >&2; }
 
 lane_file() { # name -> path of its definition, the owner's custom lane first; status 1 when there is none
   local n=$1 c="$LANE_CUSTOM/lanes/$1"
-  if [ -e "$c/lane.yaml" ] || [ -L "$c/lane.yaml" ] || [ -L "$c" ]; then printf '%s\n' "$c/lane.yaml"; return 0; fi
+  if [ -e "$c/lane.yaml" ] || [ -L "$c/lane.yaml" ] || [ -L "$c" ] || [ -d "$c" ]; then printf '%s\n' "$c/lane.yaml"; return 0; fi
   if [ -f "$LANE_ROOT/lanes/$n/lane.yaml" ]; then printf '%s\n' "$LANE_ROOT/lanes/$n/lane.yaml"; return 0; fi
   return 1
 }
@@ -30,7 +30,7 @@ lane_list() { # file key [indent] -> the items of `key: [a, b]`, one per line
     exit }' "$1"
 }
 lane_dept_keys() { # file -> every key under `departments:`
-  awk '/^departments:/ { f = 1; next } f && /^  [^ :]+: *\[/ { k = $1; sub(/:$/, "", k); print k; next } f && /^[^ ]/ { f = 0 }' "$1"
+  awk '/^departments:/ { f = 1; next } f && /^  [^ :]+:/ { k = $1; sub(/:$/, "", k); print k; next } f && /^[^ ]/ { f = 0 }' "$1"
 }
 lane_pack_dir() { # pack -> its folder (custom replaces official), status 1 when absent or not a plain name
   lane_name_ok "$1" || return 1

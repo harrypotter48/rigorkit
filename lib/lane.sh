@@ -27,6 +27,7 @@ done
 lane_resolve "$LANE" || exit 1
 [ -d "$PROJECT" ] || fail "project directory not found: $PROJECT"
 PROJECT="$(cd "$PROJECT" && pwd -P)"
+[ ! -L "$PROJECT/.rigorkit" ] || fail "$PROJECT/.rigorkit is a link; links are not followed"
 FILE="$PROJECT/.rigorkit/project.yaml"
 if [ -e "$FILE" ] || [ -L "$FILE" ]; then
   { [ -f "$FILE" ] && [ ! -L "$FILE" ] && [ -r "$FILE" ]; } || fail "$FILE cannot be read"
