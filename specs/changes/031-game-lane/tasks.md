@@ -1,9 +1,9 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 and B2 accepted by the owner 2026-12-14.
-Authorized blocks: B1-B3 (accepted), B4 (T9-T11 done; T12 waits for the owner), B5 (accepted 2026-12-14) · Current block: B4 · Current task: T12 (owner decides VERSION).
+Authorized blocks: B1-B3 (accepted), B4 (T9-T11 done; T12 done: VERSION 0.11.0 decided by the owner 2026-12-14), B5 (accepted 2026-12-14) · Current block: B4 · Current task: final review.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: owner decides the VERSION bump (T12); then final full review and close.
+Next step: final full review of spec, plan and diff, then owner closes the change.
 Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
@@ -52,7 +52,7 @@ Reviewers: sdd-reviewer.
 - [x] T9. Add `NOTICE.md` and `LICENSE-APACHE-2.0` to `packs/game` and `packs/godot`, and modification notes in each adapted member. (RF-11) [docs · rigorkit]
 - [x] T10. Write the pack READMEs, the lane table, and amend `README.md`, `AGENTS.md` and `specs/capabilities/factory-lanes/spec.md`. (RF-12, RF-13) [docs · rigorkit]
 - [x] T11. Capture the new content baseline; owner approves its size. (NFR) [tool · rigorkit]
-- [ ] T12. Owner decides the VERSION bump for the release; do not bump without the owner. (NFR) [release · rigorkit]
+- [x] T12. Owner decides the VERSION bump for the release; do not bump without the owner. (NFR) [release · rigorkit]
 
 
 ### B5 — Mechanics in scripts (RF-14, AMEND-031-B)

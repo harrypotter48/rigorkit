@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+Global rules: unchanged
+New packs: game, godot
+
+- New lane `game`: reuses the software stations for Understand, Design and Learn and adds a Build station for bounded iteration passes and a Verify station for playtest evidence. `rigorkit install --lane game` installs it; `rigorkit lane set game` declares it.
+- New pack `game` (engine neutral) with `iteration-log.sh` and `playtest-status.sh`, and new pack `godot` with a compile check, a headless test runner and `run_smoke.sh`, all in sh. A human playtest counts only from the owner's own message; missing evidence is pending, never green.
+- Adapted in part from awesome-gamedev-agent-skills (Apache-2.0); see each pack's NOTICE.md.
+
 ## 0.10.0
 Global rules: unchanged
 New packs: none
