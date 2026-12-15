@@ -1,9 +1,9 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 accepted by the owner 2026-12-14.
-Authorized blocks: B1 (accepted), B2 (autonomous run authorized by the owner) · Current block: B2 · Current task: T4.
+Authorized blocks: B1 (accepted), B2 (autonomous run authorized by the owner) · Current block: B2 · Current task: review.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: B2 red tests, then T5.
+Next step: independent review of B2, then owner acceptance.
 Review stations: B1 independent review 2026-12-14: needs changes (3 defects D1-D3, 2 improvements) — corrected in the station text and pinned by tools/test/031-game-lane-review.test.mjs; untested: behavior with a real agent, doctor exit status. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
@@ -28,8 +28,8 @@ Read: spec RF-6, RF-7, INV-2; upstream `playtesting.md` (read-only).
 Preserve: `sdd-verify` gates; reviewer contract of the capability (RF-9).
 Verify: scenarios RF-6.*, RF-7.*; content check for agent prefix, role and readonly.
 Reviewers: sdd-reviewer.
-- [ ] T4. Add tests for station and agent content (red). (RF-6, RF-7) [test · rigorkit]
-- [ ] T5. Create `game-playtest` and `game-playtest-reviewer`, and add `game-playtest` to Verify in the lane. (RF-6, RF-7) [skill, agent · rigorkit]
+- [x] T4. Add tests for station and agent content (red). (RF-6, RF-7) [test · rigorkit]
+- [x] T5. Create `game-playtest` and `game-playtest-reviewer`, and add `game-playtest` to Verify in the lane. (RF-6, RF-7) [skill, agent · rigorkit]
 
 ### B3 — Godot checks run in sh and respect the project version (RF-8, RF-9)
 Tasks: T6, T7, T8 · Depends on: B1.

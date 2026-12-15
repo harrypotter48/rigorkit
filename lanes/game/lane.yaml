@@ -6,5 +6,5 @@ departments:
   understand: [sdd-init, sdd-adopt, sdd-slice, sdd-triage, sdd-context, sdd-spec, sdd-clarify]
   design: [sdd-plan, sdd-tasks]
   build: [sdd-tests, sdd-implement, game-iteration]
-  verify: [sdd-verify]
+  verify: [sdd-verify, game-playtest]
   learn: [sdd-archive]
