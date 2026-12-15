@@ -7,7 +7,9 @@
 # A test file is a script with `func run(t) -> bool`. Call t.expect(condition, label) or
 # t.expect_eq(actual, expected, label) and end with `return true`. A test that dies on a
 # runtime error never reaches `return true`, so it is counted as "did not finish".
-# Do not use bare assert(): a failed assert stops the runner before quit() and it hangs.
+# Do not use bare assert(): on some versions a failed assert stops the runner before quit()
+# (reported for 4.7, unverified; on 4.8 the run ended with an engine error and no results line).
+# Test files extend RefCounted (the default); a Node test must be freed before the runner quits.
 extends SceneTree
 
 const TEST_DIR := "res://tests"

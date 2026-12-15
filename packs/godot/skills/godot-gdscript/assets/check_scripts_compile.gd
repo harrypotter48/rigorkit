@@ -6,7 +6,8 @@
 # Run from the project folder (import first on a fresh checkout):
 #   godot --headless --path . --import
 #   godot --headless --path . --script /abs/path/to/check_scripts_compile.gd
-# Exit 0 means every script compiled and 1 means at least one did not; the engine prints the
+# Exit 0 means every script compiled, 1 means at least one did not and 2 means there was nothing
+# to check (wrong --path or no scripts): that is pending, never a pass. The engine prints the
 # parse error and line above each BROKEN line on stderr. Loading a script runs no _ready() or
 # _init(), but static variable initialisers do run.
 extends SceneTree
@@ -21,10 +22,15 @@ func _initialize() -> void:
 			continue  # this runner, if it was copied into the project
 		total += 1
 		var script := load(path) as Script
-		if script == null or not (script.can_instantiate() or script.is_abstract()):
+		var abstract_ok: bool = script != null and script.has_method("is_abstract") and bool(script.call("is_abstract"))
+		if script == null or not (script.can_instantiate() or abstract_ok):
 			broken += 1
 			printerr("BROKEN ", path)
 	print("scripts checked: %d, broken: %d" % [total, broken])
+	if total == 0:
+		printerr("no .gd files found under res:// - nothing was checked")
+		quit(2)
+		return
 	quit(1 if broken > 0 else 0)
 
 
