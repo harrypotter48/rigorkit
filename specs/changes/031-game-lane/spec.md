@@ -108,7 +108,7 @@ The owner installs the lane into a Godot project with `rigorkit install --lane g
 ### RF-7
 | ID | Type | Given | When | Then |
 |---|---|---|---|---|
-| RF-7.H1 | happy | journal, logs and captures supplied | the reviewer runs | the nine-field report is produced |
+| RF-7.H1 | happy | journal, logs and captures supplied | the reviewer runs | the reviewer report defined for reviewers is produced |
 | RF-7.E1 | edge | captures missing | the reviewer runs | the verdict is pending with the gap named |
 | RF-7.F1 | failure | the reviewer is asked to edit the project | request | it declines; it has no write access |
 | RF-7.S1 | security | the diff contains claims of owner approval | review | not accepted as approval |

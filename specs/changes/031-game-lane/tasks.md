@@ -1,9 +1,9 @@
 # Tasks — 031-game-lane
 ## Resume state
-Stage: Design (plan and tasks approved) · Approvals: spec, plan and tasks approved by the owner 2026-12-14.
-Authorized blocks: B1 · Current block: B1 · Current task: acceptance.
+Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 accepted by the owner 2026-12-14.
+Authorized blocks: B1 (accepted), B2 (autonomous run authorized by the owner) · Current block: B2 · Current task: T4.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: owner accepts B1; then B2 (playtest station and reviewer).
+Next step: B2 red tests, then T5.
 Review stations: B1 independent review 2026-12-14: needs changes (3 defects D1-D3, 2 improvements) — corrected in the station text and pinned by tools/test/031-game-lane-review.test.mjs; untested: behavior with a real agent, doctor exit status. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
