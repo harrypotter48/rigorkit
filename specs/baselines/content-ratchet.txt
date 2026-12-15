@@ -113,7 +113,7 @@
       "path": "packs/godot/skills/godot-gdscript-headless-testing/SKILL.md",
       "name": "godot-gdscript-headless-testing",
       "descriptionCharacters": 252,
-      "loadedTokens": 1379
+      "loadedTokens": 1243
     },
     {
       "kind": "skill",
@@ -121,7 +121,7 @@
       "path": "packs/godot/skills/godot-gdscript/SKILL.md",
       "name": "godot-gdscript",
       "descriptionCharacters": 249,
-      "loadedTokens": 1392
+      "loadedTokens": 1255
     },
     {
       "kind": "agent",
