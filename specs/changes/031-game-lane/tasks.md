@@ -1,10 +1,10 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 accepted by the owner 2026-12-14.
-Authorized blocks: B1 (accepted), B2 (autonomous run authorized by the owner) · Current block: B2 · Current task: review.
+Authorized blocks: B1 (accepted), B2 (autonomous run authorized by the owner) · Current block: B2 · Current task: acceptance.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: independent review of B2, then owner acceptance.
-Review stations: B1 independent review 2026-12-14: needs changes (3 defects D1-D3, 2 improvements) — corrected in the station text and pinned by tools/test/031-game-lane-review.test.mjs; untested: behavior with a real agent, doctor exit status. · Approval decision: pending owner.
+Next step: owner accepts B2; then B3 (Godot pack).
+Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
 Freeze: base 24161af47ee1846056a8dbbd1be1f19949111eb2 · red 11874abcaac92a59003909ed4c8173c6e9970ceb · tests tools/test/031-game-lane.test.mjs (B1; later blocks add their own files). Amendment AMEND-031-A (c2d6e4a) approved by the owner 2026-12-14: RF-13.H1 declares the lane with lane set.
@@ -23,7 +23,7 @@ Reviewers: sdd-reviewer.
 
 ### B2 — Playtest evidence stays pending until a human plays (RF-6, RF-7)
 Tasks: T4, T5 · Depends on: B1.
-Done when: `game-playtest` labels automated vs human evidence and `game-playtest-reviewer` is readonly with the nine-field report.
+Done when: `game-playtest` labels automated vs human evidence and `game-playtest-reviewer` is readonly with the five-field report.
 Read: spec RF-6, RF-7, INV-2; upstream `playtesting.md` (read-only).
 Preserve: `sdd-verify` gates; reviewer contract of the capability (RF-9).
 Verify: scenarios RF-6.*, RF-7.*; content check for agent prefix, role and readonly.

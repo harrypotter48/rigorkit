@@ -13,7 +13,7 @@
 | `lanes/game/lane.yaml` | new lane: packs `core, sdd, game, godot`; Understand/Design/Learn use the `sdd` stations of the software lane; Build adds `game-iteration` after `sdd-tests` and `sdd-implement`; Verify adds `game-playtest` after `sdd-verify` | RF-1, RF-2, RF-3 |
 | `packs/game/skills/game-iteration/SKILL.md` | Build station: owner-approved iteration plan, one experiment per pass, journal, revert on discard, stop at budget | RF-4, RF-5, RF-10, RF-13 |
 | `packs/game/skills/game-playtest/SKILL.md` | Verify station: automated checks labeled automated, playtest pending until the owner plays, probe table by game type | RF-6, RF-10, RF-13 |
-| `packs/game/agents/game-playtest-reviewer.md` | readonly, `tier: strong`; nine-field report over journal, logs and captures supplied by the caller | RF-7, RF-10 |
+| `packs/game/agents/game-playtest-reviewer.md` | readonly, `tier: strong`; five-field report over journal, logs and captures supplied by the caller | RF-7, RF-10 |
 | `packs/godot/skills/godot-gdscript/` | specialist: GDScript guidance and `check_scripts_compile.gd`; reads the version from `project.godot` | RF-8, RF-10, RF-11 |
 | `packs/godot/skills/godot-gdscript-headless-testing/` | specialist: `test_runner.gd` and `run_smoke.sh` (sh) | RF-8, RF-9, RF-10, RF-11 |
 | `packs/game/README.md`, `packs/godot/README.md`, `packs/*/NOTICE.md`, `packs/*/LICENSE-APACHE-2.0` | contents, usage, provenance and the Apache-2.0 copy | RF-11, RF-12 |
