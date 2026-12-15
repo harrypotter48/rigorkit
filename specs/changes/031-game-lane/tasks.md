@@ -1,13 +1,13 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Design (plan and tasks approved) · Approvals: spec, plan and tasks approved by the owner 2026-12-14.
-Authorized blocks: none · Current block: none · Current task: none.
-Pending/blockers: baseline size decision (B4); VERSION bump decision (B4); block authorization.
-Next step: owner authorizes B1 (tests first).
+Authorized blocks: B1 · Current block: B1 · Current task: review.
+Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
+Next step: independent review of B1, then owner acceptance.
 Review stations: none yet · Approval decision: pending.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
-Freeze: pending (test(red) per block, pinned by the owner).
+Freeze: base 24161af47ee1846056a8dbbd1be1f19949111eb2 · red 11874abcaac92a59003909ed4c8173c6e9970ceb · tests tools/test/031-game-lane.test.mjs (B1; later blocks add their own files). Amendment AMEND-031-A (c2d6e4a) approved by the owner 2026-12-14: RF-13.H1 declares the lane with lane set.
 
 ## Functional blocks
 ### B1 — The game lane installs with its Build station (RF-1, RF-2, RF-3, RF-4, RF-5, RF-13)
@@ -17,9 +17,9 @@ Read: spec RF-1..RF-5, RF-13, INV-1, INV-6, INV-7; plan structure rows for `lane
 Preserve: `lanes/software`, every `sdd-*` name and trigger.
 Verify: scenarios RF-1.*, RF-2.*, RF-3.*, RF-4.*, RF-5.*, RF-13.*; software lane regression; content check.
 Reviewers: sdd-reviewer.
-- [ ] T1. Write `tools/test/031-game-lane.test.mjs` for the lane scenarios (red). (RF-1, RF-2, RF-3, RF-13) [test · rigorkit]
-- [ ] T2. Create `lanes/game/lane.yaml` declaring `core, sdd, game` for now. (RF-1, RF-2) [lane · rigorkit]
-- [ ] T3. Create `packs/game/skills/game-iteration/SKILL.md` adapted from upstream with owner approval, budget, journal and revert. (RF-4, RF-5) [skill · rigorkit]
+- [x] T1. Write `tools/test/031-game-lane.test.mjs` for the lane scenarios (red). (RF-1, RF-2, RF-3, RF-13) [test · rigorkit]
+- [x] T2. Create `lanes/game/lane.yaml` declaring `core, sdd, game` for now. (RF-1, RF-2) [lane · rigorkit]
+- [x] T3. Create `packs/game/skills/game-iteration/SKILL.md` adapted from upstream with owner approval, budget, journal and revert. (RF-4, RF-5) [skill · rigorkit]
 
 ### B2 — Playtest evidence stays pending until a human plays (RF-6, RF-7)
 Tasks: T4, T5 · Depends on: B1.

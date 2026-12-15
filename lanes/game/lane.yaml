@@ -1,0 +1,10 @@
+schema: 1
+name: game
+description: Delivery of games with specs, frozen rule tests, owner-approved iteration passes and playtest evidence that stays pending until a human plays.
+packs: [core, sdd, game]
+departments:
+  understand: [sdd-init, sdd-adopt, sdd-slice, sdd-triage, sdd-context, sdd-spec, sdd-clarify]
+  design: [sdd-plan, sdd-tasks]
+  build: [sdd-tests, sdd-implement, game-iteration]
+  verify: [sdd-verify]
+  learn: [sdd-archive]
