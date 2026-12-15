@@ -1,10 +1,10 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Design (plan and tasks approved) · Approvals: spec, plan and tasks approved by the owner 2026-12-14.
-Authorized blocks: B1 · Current block: B1 · Current task: review.
+Authorized blocks: B1 · Current block: B1 · Current task: acceptance.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: independent review of B1, then owner acceptance.
-Review stations: none yet · Approval decision: pending.
+Next step: owner accepts B1; then B2 (playtest station and reviewer).
+Review stations: B1 independent review 2026-12-14: needs changes (3 defects D1-D3, 2 improvements) — corrected in the station text and pinned by tools/test/031-game-lane-review.test.mjs; untested: behavior with a real agent, doctor exit status. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
 Freeze: base 24161af47ee1846056a8dbbd1be1f19949111eb2 · red 11874abcaac92a59003909ed4c8173c6e9970ceb · tests tools/test/031-game-lane.test.mjs (B1; later blocks add their own files). Amendment AMEND-031-A (c2d6e4a) approved by the owner 2026-12-14: RF-13.H1 declares the lane with lane set.
