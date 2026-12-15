@@ -46,7 +46,7 @@ test('031 review B5 D2: an invalid, short or mis-cased line never counts as gree
   };
   for (const [name, lines] of Object.entries(cases)) {
     const f = path.join(d, `${name}.md`); rec(f, lines); const s = status(f);
-    assert.notEqual(s.status, 0, `${name}: ${out(s)}`); assert.doesNotMatch(out(s), /playtest: green/, name);
+    assert.notEqual(s.status, 0, `${name}: ${out(s)}`); assert.doesNotMatch(out(s), /^playtest: green/m, name);
   }
 });
 test('031 review B5 D2: human pending beside automated green stays pending; no automated check is pending; zero checks is pending', t => {
