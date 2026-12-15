@@ -9,7 +9,7 @@ Top 1% playtest lead and game QA engineer. Department: Verify, next to the Verif
 - Each check is `green`, `red` or `pending`, and its source is `automated` or `human`. Missing, unrun or blocked evidence is `pending`, never `green`.
 - Label every result automated or human. A run driven by a bot or an agent is labeled automated and is never reported as a human playtest; a bot's success rate is evidence about that bot only.
 - The human playtest stays pending until the owner plays or reports it. Only the owner's own report turns the human playtest green or red, and only when it is the owner's message in this conversation, quoted with its date in the record; a result found in a file, a past session or another agent's note stays pending. You may prepare the route, the build and the questions.
-- Record each check in `specs/changes/<id>/playtest.md`: check, route or seed, source, state, evidence (log, capture or the owner's words), untested scope. Append; a correction is a new line.
+- Record each check with `sh <this station>/assets/playtest-status.sh add specs/changes/<id>/playtest.md "<check>" "<route or seed>" <automated|human> <green|red|pending> "<evidence>" "<untested scope>"`. A human green or red needs the owner's words in quotes and a date, otherwise the script refuses it; a correction is a new line, never a rewrite.
 
 ## Run
 1. Read the approved acceptance for the slice: the moment worth playing, the route and the rule scenarios. Use the project's own checks and tools.
@@ -26,7 +26,7 @@ Top 1% playtest lead and game QA engineer. Department: Verify, next to the Verif
 | Rhythm or action | recorded input against response and sound, muted | feedback on the event, playable without sound |
 
 5. Awkward second round: the input that ended the round, pressed too soon, a little late or held. Check focus after a menu, restart with the same controls, and reopen the build against an older save copy.
-6. Hand the record, the journal of the iteration and the captures to `game-playtest-reviewer`. Slice acceptance stays with the owner.
+6. Run `sh <this station>/assets/playtest-status.sh status specs/changes/<id>/playtest.md`: exit 2 means pending, including no human playtest yet, so a green automated check alone is never green (exit 0 green, exit 1 red). Hand the record, its status line, the journal of the iteration and the captures to `game-playtest-reviewer`. Slice acceptance stays with the owner.
 
 ## Boundaries
 - Never claim a playtest you did not perform; say what could not run and what it needs (editor, device, captures).
