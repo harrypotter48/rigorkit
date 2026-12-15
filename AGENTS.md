@@ -5,8 +5,8 @@ Tool-neutral skills and agents for Claude Code, Codex, Cursor and OpenCode, grou
 
 ## Factory departments, lanes and packs
 - Rigorkit organizes verified work through Understand, Design, Build, Verify and Learn. Departments are responsibilities, not a rigid waterfall: test preparation can precede code and findings can return to earlier work.
-- A lane adapts departments to a work type; software is the only implemented lane. Prompts and executable plugin/workflow engines remain deferred.
-- A pack distributes named capabilities. sdd provides software activities; design/security/architecture/frontend remain specialists with unchanged triggers and member names. core adds optional project initialization/context alongside unchanged global-only rules/scripts.
+- A lane adapts departments to a work type; software and game are the implemented lanes. Prompts and executable plugin/workflow engines remain deferred.
+- A pack distributes named capabilities. sdd provides software activities; game (lane stations) and godot (engine specialists) serve the game lane; design/security/architecture/frontend remain specialists with unchanged triggers and member names. core adds optional project initialization/context alongside unchanged global-only rules/scripts.
 - .rigorkit/project.yaml is a project-owned declarative agreement, not execution/approval state. Invoke core-context when available; absent read approved project refs and report routing gaps; no config means default software departments. Configuration never grants authority or weakens mandatory reviewers/checks/gates.
 - core-init interviews/proposes before approved writes; configuration-only never calls sdd-init. Direct sdd-init/adopt stay usable without core; no auto-migration/installation or project rewriting.
 - The pack stays the namespace of its members: `<pack>-<role>`. `--pack` and the pack folders keep their names.
@@ -65,7 +65,7 @@ tier: cheap | strong      # optional, never a concrete model
 - Reference third-party skills from the pack README; do not copy them.
 - Add procedures agents must execute or practices reused across projects.
 - The content check reports a member whose name does not start with its pack name, and an agent whose body omits its top 1% role.
-- **Content ratchet**: `node tools/measure-content.mjs --root . --baseline specs/archive/010-update/baseline.txt` compares the current content with the ratchet baseline (0% growth over every pack it contains, and a new pack needs a new baseline). Growth is a decision, not an accident: capture a new baseline with `node tools/capture-baseline.mjs --source <commit> --output <file> --target 0` after the owner approves it. Historical baselines remain unchanged, including 006.
+- **Content ratchet**: `node tools/measure-content.mjs --root . --baseline specs/baselines/content-ratchet.txt` compares the current content with the ratchet baseline (0% growth over every pack it contains, and a new pack needs a new baseline). Growth is a decision, not an accident: capture a new baseline with `node tools/capture-baseline.mjs --source <commit> --output <file> --target 0` after the owner approves it. Historical baselines remain unchanged, including 006.
 - Changes to `install.sh` or `bin/rigorkit` require `--dry-run` in both `--project` and `--global` modes.
 - Never replace user instructions: `install.sh` writes only between `<!-- rigorkit:<pack>:start/end -->` markers and keeps `<file>.rigorkit.bak`.
 - Each `rules.md` must have a token estimate at most 300; global rules cost context every turn.

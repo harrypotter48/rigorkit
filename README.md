@@ -1,5 +1,5 @@
 # rigorkit
-A factory for rigorous, tool-neutral work: common departments, specialized processes and human approval gates. The software lane is available today. Supports Claude Code, Codex, Cursor and OpenCode. Install only the packs you need.
+A factory for rigorous, tool-neutral work: common departments, specialized processes and human approval gates. The software and game lanes are available today. Supports Claude Code, Codex, Cursor and OpenCode. Install only the packs you need.
 
 ## From a feature to an accepted slice
 
@@ -54,7 +54,7 @@ A **department** is a common responsibility. A **lane** adapts those responsibil
 
 Departments are the Factory interface. On entry, tell the user the department and its actions. On exit, report the result and the next department or approval. Include any first-use skill notice in the entry update as a department action. Share skill names only when asked. A skill switch within the same department needs no new announcement.
 
-These are responsibilities, not a rigid waterfall. TDD prepares tests before code; verification can return work to an earlier department. Earlier slice/triage/test-commit gates remain. Software uses SDD internally and is the only implemented lane. Future lanes such as QA or Growth can use their own activities, deliverables and evidence under the same departments. Prompt processes, distributable plugins and a workflow engine are deferred. `design`, `security`, `architecture` and `frontend` remain specialists with their existing names and mandatory triggers.
+These are responsibilities, not a rigid waterfall. TDD prepares tests before code; verification can return work to an earlier department. Earlier slice/triage/test-commit gates remain. Software uses SDD internally; the game lane reuses it and adds its own stations. Future lanes such as QA or Growth can use their own activities, deliverables and evidence under the same departments. Prompt processes, distributable plugins and a workflow engine are deferred. `design`, `security`, `architecture` and `frontend` remain specialists with their existing names and mandatory triggers.
 
 ### Initialize or adopt a project
 Install `core,sdd` or `all`, then ask your agent to run **core-init**. It interviews you about outcomes, existing work, constraints and evidence, then proposes the department mapping and exact configuration/instructions diff for approval. Existing work and custom rules are preserved. An unfamiliar domain gets questions and a draft, not invented expertise or a runnable process.
@@ -89,6 +89,8 @@ Configuration is interpreted by the agent, not enforced by a new parser or runti
 | [frontend](packs/frontend/README.md) | React/Next.js folders/names/routes/barrels, frontend review/audit |
 | [design](packs/design/README.md) | UX/UI criteria, accessibility, capture checklist and advisory interface review |
 | [security](packs/security/README.md) | Threat modeling, secure defaults and security review |
+| [game](packs/game/README.md) | Game lane stations: bounded iteration passes and playtest evidence, with sh helpers; engine neutral |
+| [godot](packs/godot/README.md) | Godot 4 specialists: GDScript guidance, compile check, headless test runner and smoke script |
 
 ## Install
 ### Quick start
@@ -98,9 +100,9 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/harrypotter48/rigorkit/mai
 ```
 On a terminal the installer asks one question: whether to also install the global rules of `core` (no stations) for the tools it finds (`~/.claude`, `$CODEX_HOME` or `~/.codex`, `~/.config/opencode`). Answer `n`, or set `RIGORKIT_NO_RULES=1`, to skip it. Open a new shell, then install the factory for a lane into a repository (the software lane installs the packs it uses):
 ```bash
-rigorkit install --lane software --agent claude --project ~/code/my-repo
+rigorkit install --lane software --agent claude --project ~/code/my-repo   # or: --lane game
 ```
-Packs can still be installed one by one (`rigorkit install --pack core,sdd ...`). A project declares its lane with `rigorkit lane set software --project ~/code/my-repo`; one that declares none is treated as software, and `rigorkit doctor` says so. Your own lanes live in `~/.rigorkit/custom/lanes/<name>/lane.yaml` and replace an official lane of the same name.
+Packs can still be installed one by one (`rigorkit install --pack core,sdd ...`). A project declares its lane with `rigorkit lane set software --project ~/code/my-repo` (or `game`; see `rigorkit install --lane game`); one that declares none is treated as software, and `rigorkit doctor` says so. Your own lanes live in `~/.rigorkit/custom/lanes/<name>/lane.yaml` and replace an official lane of the same name.
 Install more globally only if you want it (`rigorkit install --pack core,sdd --agent claude --global`); to add just the rules later: `rigorkit install --pack core --agent claude --global --rules-only`.
 In that repository ask your agent for `sdd-init` (or `sdd-adopt` for existing code), then for a feature start with `sdd-slice`.
 

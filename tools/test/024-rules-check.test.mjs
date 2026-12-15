@@ -352,7 +352,7 @@ test('024: RF-13.H1 the pack READMEs describe the script', () => {
 });
 
 test('024: RF-13.E1 no pack grew against the content ratchet baseline', () => {
-  const result = spawnSync('node', ['tools/measure-content.mjs', '--root', '.', '--baseline', 'specs/archive/010-update/baseline.txt'], { cwd: repo, encoding: 'utf8' });
+  const result = spawnSync('node', ['tools/measure-content.mjs', '--root', '.', '--baseline', 'specs/baselines/content-ratchet.txt'], { cwd: repo, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
