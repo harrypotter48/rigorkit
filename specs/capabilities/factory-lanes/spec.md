@@ -3,7 +3,7 @@
 > Status: current · Owner repo: rigorkit · DoD: critical for the installer
 
 ## Context and goal
-rigorkit is a factory for verified work. Five common departments (Understand, Design, Build, Verify, Learn) are responsibilities every piece of work passes through; a lane is the production line for one work type and adapts those departments to it; a pack distributes the specialists a lane uses and stays their namespace. Software is the only implemented lane: the `sdd` pack staffs it, design, security, architecture and frontend are specialists inside it, and core carries shared project capabilities and global rules instead of a lane. Every change records the state of its stations, and an approver aggregates the reviewer verdicts into one decision that only the owner can close.
+rigorkit is a factory for verified work. Five common departments (Understand, Design, Build, Verify, Learn) are responsibilities every piece of work passes through; a lane is the production line for one work type and adapts those departments to it; a pack distributes the specialists a lane uses and stays their namespace. The software lane is staffed by the `sdd` pack and the game lane reuses it with `game` and engine packs such as `godot`; design, security, architecture and frontend are specialists inside it, and core carries shared project capabilities and global rules instead of a lane. Every change records the state of its stations, and an approver aggregates the reviewer verdicts into one decision that only the owner can close.
 
 ## Users / actors
 - The owner who approves specs, plans, functional blocks and commits, and who closes every change.
@@ -19,7 +19,7 @@ rigorkit is a factory for verified work. Five common departments (Understand, De
 
 ## Definitions
 - **Department**: a common responsibility: Understand, Design, Build, Verify or Learn. Departments are not a rigid waterfall: verification can be prepared before Build and findings can return work to an earlier department.
-- **Lane**: the process for one work type, using those departments; it is named after what it produces. Lanes today: software. A specialist area such as design or security is not a lane.
+- **Lane**: the process for one work type, using those departments; it is named after what it produces. Lanes today: software, game. A specialist area such as design or security is not a lane.
 - **Project configuration**: the project-owned `.rigorkit/project.yaml` (`schema: 1`, `lane: software`, optional department additions). It is a declarative agreement, not execution or approval state.
 - **Pack**: a folder of specialists under `packs/<topic>/`. Every member is named `<pack>-<role>`, so the pack is the namespace of its members.
 - **Specialist**: an agent or skill of a pack. Readonly reviewers inspect a diff or audit folder debt; the builder writes.
@@ -33,7 +33,7 @@ rigorkit is a factory for verified work. Five common departments (Understand, De
 
 ## Current contracts
 - RF-1: The system presents rigorkit as a factory whose work passes through the departments Understand, Design, Build, Verify and Learn; a lane adapts them to one work type, and a pack distributes the specialists a lane uses and is neither a department nor a lane.
-- RF-2: Software is the only implemented lane and the `sdd` pack staffs it; `design`, `security`, `architecture` and `frontend` are specialists in that lane with unchanged member names and triggers, `core` provides project initialization, project context and global rules instead of a lane, and any other lane stays deferred.
+- RF-2: Software and game are the implemented lanes, the `sdd` pack staffs software and game reuses it; `design`, `security`, `architecture` and `frontend` are specialists in that lane with unchanged member names and triggers, `core` provides project initialization, project context and global rules instead of a lane, and any other lane stays deferred (game: change 031).
 - RF-3: Every agent and skill is named with its pack name as prefix, and every agent body declares its top 1% role; the content check reports both violations.
 - RF-4: The design specialists offer a UX flow reference and a UI criteria reference, evaluate accessibility against WCAG 2.2 level AA unless the project declares another level, label results obtained without participants as simulated and heuristic, and define the captures the human produces.
 - RF-5: The interface reviewer classifies every finding as a defect or an improvement; an improvement never blocks and only a defect the same change does not correct blocks.

@@ -1,9 +1,9 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 and B2 accepted by the owner 2026-12-14.
-Authorized blocks: B1 (accepted), B2 (accepted), B3 (accepted), B4 (autonomous run authorized by the owner) · Current block: B4 · Current task: T9.
+Authorized blocks: B1 (accepted), B2 (accepted), B3 (accepted), B4 (autonomous run authorized by the owner) · Current block: B4 · Current task: T11 (owner approval of baseline size).
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: B4 red tests, then T9, T10, T11; owner decides baseline size and VERSION.
+Next step: owner approves baseline size (game 2705, godot 2771 estimated tokens) and decides VERSION.
 Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
@@ -49,8 +49,8 @@ Read: spec RF-10..RF-12, INV-3; `packs/sdd/NOTICE.md`; `AGENTS.md:68`.
 Preserve: existing packs at their baselines.
 Verify: scenarios RF-10.*, RF-11.*, RF-12.*; `measure-content.mjs` against the new baseline.
 Reviewers: sdd-reviewer.
-- [ ] T9. Add `NOTICE.md` and `LICENSE-APACHE-2.0` to `packs/game` and `packs/godot`, and modification notes in each adapted member. (RF-11) [docs · rigorkit]
-- [ ] T10. Write the pack READMEs, the lane table, and amend `README.md`, `AGENTS.md` and `specs/capabilities/factory-lanes/spec.md`. (RF-12, RF-13) [docs · rigorkit]
+- [x] T9. Add `NOTICE.md` and `LICENSE-APACHE-2.0` to `packs/game` and `packs/godot`, and modification notes in each adapted member. (RF-11) [docs · rigorkit]
+- [x] T10. Write the pack READMEs, the lane table, and amend `README.md`, `AGENTS.md` and `specs/capabilities/factory-lanes/spec.md`. (RF-12, RF-13) [docs · rigorkit]
 - [ ] T11. Capture the new content baseline; owner approves its size. (NFR) [tool · rigorkit]
 - [ ] T12. Owner decides the VERSION bump for the release; do not bump without the owner. (NFR) [release · rigorkit]
 
