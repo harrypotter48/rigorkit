@@ -1,9 +1,9 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 and B2 accepted by the owner 2026-12-14.
-Authorized blocks: B1 (accepted), B2 (accepted), B3 (autonomous run authorized by the owner) · Current block: B3 · Current task: T6.
+Authorized blocks: B1 (accepted), B2 (accepted), B3 (autonomous run authorized by the owner) · Current block: B3 · Current task: review.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: B3 red tests, then T7 and T8.
+Next step: independent review of B3, then owner acceptance.
 Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
@@ -38,9 +38,9 @@ Read: spec RF-8, RF-9, INV-4; plan algorithms; upstream Godot skills (read-only)
 Preserve: no Python anywhere; no cross-pack paths.
 Verify: scenarios RF-8.*, RF-9.*; manual run on the installed Godot 4.8 recorded as pending until executed.
 Reviewers: sdd-reviewer.
-- [ ] T6. Add fixture project, fake `godot` shim and tests for the scripts (red). (RF-8, RF-9) [test · rigorkit]
-- [ ] T7. Create `godot-gdscript` and `godot-gdscript-headless-testing` with their assets. (RF-8, RF-9) [skill · rigorkit]
-- [ ] T8. Add `godot` to the packs of the lane. (RF-1) [lane · rigorkit]
+- [x] T6. Add fixture project, fake `godot` shim and tests for the scripts (red). (RF-8, RF-9) [test · rigorkit]
+- [x] T7. Create `godot-gdscript` and `godot-gdscript-headless-testing` with their assets. (RF-8, RF-9) [skill · rigorkit]
+- [x] T8. Add `godot` to the packs of the lane. (RF-1) [lane · rigorkit]
 
 ### B4 — Provenance, docs and baseline (RF-10, RF-11, RF-12, NFR)
 Tasks: T9, T10, T11, T12 · Depends on: B1, B2, B3.
