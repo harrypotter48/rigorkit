@@ -89,6 +89,8 @@ Configuration is interpreted by the agent, not enforced by a new parser or runti
 | [frontend](packs/frontend/README.md) | React/Next.js folders/names/routes/barrels, frontend review/audit |
 | [design](packs/design/README.md) | UX/UI criteria, accessibility, capture checklist and advisory interface review |
 | [security](packs/security/README.md) | Threat modeling, secure defaults and security review |
+| [game](packs/game/README.md) | Game lane stations: bounded iteration passes and playtest evidence, with sh helpers; engine neutral |
+| [godot](packs/godot/README.md) | Godot 4 specialists: GDScript guidance, compile check, headless test runner and smoke script |
 
 ## Install
 ### Quick start

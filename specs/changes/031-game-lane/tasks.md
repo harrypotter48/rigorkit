@@ -1,13 +1,14 @@
 # Tasks — 031-game-lane
 ## Resume state
-Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 and B2 accepted by the owner 2026-12-14.
+Stage: Verify (final review) · Approvals: spec, plan and tasks approved 2026-12-14; B1-B5 accepted by the owner; baseline and VERSION 0.11.0 decided by the owner 2026-12-14.
 Authorized blocks: B1-B3 (accepted), B4 (T9-T11 done; T12 done: VERSION 0.11.0 decided by the owner 2026-12-14), B5 (accepted 2026-12-14) · Current block: B4 · Current task: final review.
-Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
+Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); manual demo on the personal Godot project (owner); final close and archive (owner); HU-29 roadmap status changes at close; merge conflict risk with HU-28 (branch feat/030-infra-cdk-lane).
 Next step: final full review of spec, plan and diff, then owner closes the change.
-Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner.
-References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
+Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner. B3 independent review: needs changes (D1, D2, I1-I11) fixed in 05578e8, pinned by 031-godot-review.test.mjs. B4 and B5: B5 independent review needs changes (2 defects, 4 improvements) fixed in 6aeb2e2 and 208c5b5, pinned by 031-game-scripts-review.test.mjs. Final independent review: needs changes (D1 README pack table, D2 baseline path; I1-I5) fixed in the final-review commit, pinned by 031-final-review.test.mjs.
+References: spec 031 (RF-1..RF-14, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
-Freeze: base 24161af47ee1846056a8dbbd1be1f19949111eb2 · red 11874abcaac92a59003909ed4c8173c6e9970ceb · tests tools/test/031-game-lane.test.mjs (B1; later blocks add their own files). Amendment AMEND-031-A (c2d6e4a) approved by the owner 2026-12-14: RF-13.H1 declares the lane with lane set.
+Freeze: base 24161af47ee1846056a8dbbd1be1f19949111eb2 · red 11874abcaac92a59003909ed4c8173c6e9970ceb · tests tools/test/031-game-lane.test.mjs (B1; later blocks add their own files). Amendment AMEND-031-A (c2d6e4a) approved by the owner 2026-12-14: RF-13.H1 declares the lane with lane set. Later blocks add their own files: 031-game-playtest (B2, red 30028c5), 031-godot (B3, red d908e9c), 031-provenance-docs (B4, red 7cbec25), 031-game-scripts (B5, AMEND-031-B adds RF-14 only, red b8060cb). Evidence of runs: evidence.md.
+Evidence 2026-12-14 (macOS): `node --test tools/test/*.test.mjs` 1112 pass, 0 fail (4 not run); 031 suites: B1 34, B2 24, B3 30, B4 7, B5 21 scenarios; content ratchet 0.00% for every pack; manual engine runs in evidence.md. Commits: B1 3f049fc/5cc88f5, B2 dc2f1e4/a6c5736, B3 19eccff/05578e8, B4 bcbf650, B5 55fbf4f/6aeb2e2/208c5b5, baseline 01ecbd5, release c290c28.
 
 ## Functional blocks
 ### B1 — The game lane installs with its Build station (RF-1, RF-2, RF-3, RF-4, RF-5, RF-13)
@@ -36,7 +37,7 @@ Tasks: T6, T7, T8 · Depends on: B1.
 Done when: `run_smoke.sh` and `test_runner.gd` pass and fail correctly against a fixture with a fake `godot`, the members read `config/features`, and the lane declares `godot`.
 Read: spec RF-8, RF-9, INV-4; plan algorithms; upstream Godot skills (read-only).
 Preserve: no Python anywhere; no cross-pack paths.
-Verify: scenarios RF-8.*, RF-9.*; manual run on the installed Godot 4.8 recorded as pending until executed.
+Verify: scenarios RF-8.*, RF-9.*; manual run on the installed Godot 4.8 recorded in `evidence.md` (2026-12-14).
 Reviewers: sdd-reviewer.
 - [x] T6. Add fixture project, fake `godot` shim and tests for the scripts (red). (RF-8, RF-9) [test · rigorkit]
 - [x] T7. Create `godot-gdscript` and `godot-gdscript-headless-testing` with their assets. (RF-8, RF-9) [skill · rigorkit]

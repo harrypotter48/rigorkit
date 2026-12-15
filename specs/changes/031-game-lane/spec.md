@@ -184,11 +184,11 @@ Unity, Unreal, web engines and other engine packs; genre skills; publishing (Ste
 6. Godot version? → Editor 4.8.stable installed; the personal project declares 4.3 features.
 7. Content growth? → A new content baseline including the new packs is captured in this change, with the owner approving its size explicitly (owner, 2026-12-14).
 8. Where does the iteration journal live? → Versioned in the change folder, so it is reviewed in git (owner, 2026-12-14).
-9. Branch? → The owner creates a new rigorkit branch; until then the files stay uncommitted on `main` (owner, 2026-12-14).
+9. Branch? → The owner asked for a new branch `feat/031-game-lane`, created from main (owner, 2026-12-14).
 10. Should the personal project move from 4.3 to 4.8? → Out of this change; the members only keep the declared version.
 
 ## Open questions
-- [NEEDS CLARIFICATION] Exact station mapping per department (which `sdd` members run before and after Build, how frozen tests apply to rule logic only): decided in the plan after reading the `sdd` skills.
+- [RESOLVED in the plan] Exact station mapping per department (which `sdd` members run before and after Build, how frozen tests apply to rule logic only): decided in the plan after reading the `sdd` skills.
 
 ## Delivery evidence
-Pending. No red tests, no base commit, no commands run, no consumers exercised. Source reviewed read-only: upstream clone at `~/workspace/personal/games/awesome-gamedev-agent-skills` (reviewer claims about versions and engine behavior are unverified). Owner accepts each slice.
+Updated 2026-12-14 at the final review: red tests per block, green commits, independent reviews and the manual engine run are recorded in tasks.md and evidence.md. The manual demo on the personal project and the frozen-tests checker stay pending. Source reviewed read-only: upstream clone at `~/workspace/personal/games/awesome-gamedev-agent-skills` (reviewer claims about versions and engine behavior are unverified). Owner accepts each slice.

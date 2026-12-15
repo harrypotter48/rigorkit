@@ -196,6 +196,6 @@ test('RF-6.E1: sdd-archive fills Deferred from deferred list', () => {
 });
 
 test('INV-5.H1: the sdd pack does not grow over the 010 baseline', () => {
-  const r = spawnSync(process.execPath, ['tools/measure-content.mjs', '--root', '.', '--baseline', 'specs/changes/031-game-lane/baseline.txt'], { cwd: repo, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['tools/measure-content.mjs', '--root', '.', '--baseline', 'specs/baselines/content-ratchet.txt'], { cwd: repo, encoding: 'utf8' });
   assert.equal(r.status, 0, (r.stdout + r.stderr).split('\n').filter(l => /error|^sdd /.test(l)).join('\n'));
 });
