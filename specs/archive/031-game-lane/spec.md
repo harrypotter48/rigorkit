@@ -1,5 +1,5 @@
 # Spec 031 — Game lane (minimum): `game` lane, `game` pack, `godot` pack
-> Status: approved (AMEND-031-B 2026-12-14: RF-14) · Tier: feature · DoD: normal · Owner repo: rigorkit · Affected repos: rigorkit
+> Status: archived (accepted by the owner 2026-12-14) · approved (AMEND-031-B 2026-12-14: RF-14) · Tier: feature · DoD: normal · Owner repo: rigorkit · Affected repos: rigorkit
 > Origin: HU-29 — owner request 2026-12-14: a lane for video games with an engine-neutral core pack and a Godot pack, adapting what is useful from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0).
 
 ## Context and goal

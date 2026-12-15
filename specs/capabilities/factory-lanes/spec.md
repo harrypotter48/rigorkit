@@ -53,6 +53,7 @@ rigorkit is a factory for verified work. Five common departments (Understand, De
 - RF-19: Any department consults only the relevant repo or vault sources, communicates the decisions it reuses with their source, and needs owner approval for a new technical choice or a cross-project promotion.
 - RF-20: Every user-facing update opens with the department and its actions and closes with its result and the next department or approval; work is labelled by department, never by spec or change ID, stage number or skill name; each lane carries a table mapping the fixed departments to its stations (the software lane in the SDD README), and every SDD skill and agent declares its department or takes the caller's (change 028).
 - RF-21: A lane is a package: `lanes/<name>/lane.yaml` declares its packs and maps the five departments to its stations; the installer installs by lane (`install --lane`), validates the definition before writing anything, and records the lane; owner lanes in the custom folder replace official ones; `doctor` flags a project without a declared lane and `rigorkit lane set` declares one with a diff and confirmation; everything the owner reads speaks of factory, lanes, departments and stations, never skills (change 029).
+- RF-22: The `game` lane reuses the `sdd` stations for Understand, Design and Learn, adds a Build station for owner-approved iteration passes and a Verify station for playtest evidence (missing or human-pending evidence is pending, never green; a human result counts only from the owner's own message), and the `godot` pack supplies GDScript guidance and headless checks in sh that keep the project's declared engine version; mechanics ship as sh scripts (change 031).
 
 ## Scenario coverage
 The scenario definitions and their evidence live in the archived changes 004-factory-lanes (96 scenarios), 005-content-ratchet (32 scenarios) and 007-project-processes (32 scenarios). No live agent run has exercised the review stations yet: the manual scenarios of 004 remain pending until a real change goes through the factory.
@@ -72,6 +73,7 @@ The scenario definitions and their evidence live in the archived changes 004-fac
 | RF-12 | 004 RF-13.H1–RF-13.S | PASS (static: the tasks and half-wired templates); manual recording PENDING |
 | RF-13 | 004 RF-22.H1–RF-24.S1 | PASS (user checks and agent verification: version file, `--version`, `--list`, marker per scope, difference report, site) |
 | RF-14–RF-19 | 007 RF-2–RF-8 | PASS (static: `core-init`, `core-context`, the SDD entry skills and public docs; structure check only); all 32 manual scenarios of 007 PENDING, none observed; owner accepted the slice with them pending on 2026-11-14 |
+| RF-22 | 031 RF-1–RF-14 | PASS (static and executable: 031 suites; engine runs in `archive/031-game-lane/evidence.md`); manual demo on the personal project and the frozen-tests checker PENDING |
 | Content ratchet | 005 RF-1.H1–RF-8.S | PASS (29 executable tests; live measurement against the ratchet baseline with 0 errors) |
 
 ## Out of scope
