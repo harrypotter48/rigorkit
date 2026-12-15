@@ -199,6 +199,8 @@ test('031: RF-13.H1 the listing shows the game lane with its packs and doctor do
   const s = setup(t); const p = s.dir('p1');
   const list = s.install(['--list']).stdout; assert.match(list, /^game\b/m); assert.match(list, /packs\s+.*game/);
   assert.equal(s.install(['--lane', 'game', '--agent', 'claude', '--project', p]).status, 0);
+  // AMEND-031-A: `install --lane` chooses packs; the project declares its lane with `lane set`, which doctor reads.
+  assert.equal(s.rk(['lane', 'set', 'game', '--project', p], { input: 'y\n' }).status, 0);
   assert.doesNotMatch(s.rk(['doctor']).out, /no lane declared/);
 });
 test('031: RF-13.E1 the station opens with its department and the lane text names no skill', () => {
