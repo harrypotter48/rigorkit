@@ -1,9 +1,9 @@
 # Tasks — 031-game-lane
 ## Resume state
-Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 accepted by the owner 2026-12-14.
-Authorized blocks: B1 (accepted), B2 (autonomous run authorized by the owner) · Current block: B2 · Current task: acceptance.
+Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 and B2 accepted by the owner 2026-12-14.
+Authorized blocks: B1 (accepted), B2 (accepted), B3 (autonomous run authorized by the owner) · Current block: B3 · Current task: T6.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: owner accepts B2; then B3 (Godot pack).
+Next step: B3 red tests, then T7 and T8.
 Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
