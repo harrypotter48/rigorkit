@@ -40,6 +40,7 @@
 - **Iteration adds a station; it does not replace `sdd-implement`**, because freezing tests, checks and acceptance already live there (INV-7).
 - **Journal versioned in the change folder** (owner answer 8).
 - **Scripts run as `sh <path>`**, not by relying on the executable bit, since the installer copies folders and permissions are not asserted.
+- **Mechanics live in sh scripts (AMEND-031-B)**: `iteration-log.sh` (line-based journal `pass | decision | change | evidence | build | next`, `add`, `status <budget>`; exit 0 open, 3 budget spent, 2 invalid) and `playtest-status.sh` (line records `check | route | source | state | evidence | untested`, `add`, `status`; exit 0 green, 1 red, 2 pending or invalid; latest line per check and source wins; a human green or red needs a quoted text and a date). They ship as assets of the station and are later packaged as a devbooster plugin (owner, 2026-12-14).
 - **Content is rewritten, not copied**: ideas and gotchas are adapted in the toolkit's compact style; every claim about Godot 4.7+ is either reproduced on the installed 4.8 or labeled unverified.
 
 ## Constitution

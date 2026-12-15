@@ -1,5 +1,5 @@
 # Spec 031 — Game lane (minimum): `game` lane, `game` pack, `godot` pack
-> Status: approved · Tier: feature · DoD: normal · Owner repo: rigorkit · Affected repos: rigorkit
+> Status: approved (AMEND-031-B 2026-12-14: RF-14) · Tier: feature · DoD: normal · Owner repo: rigorkit · Affected repos: rigorkit
 > Origin: HU-29 — owner request 2026-12-14: a lane for video games with an engine-neutral core pack and a Godot pack, adapting what is useful from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0).
 
 ## Context and goal
@@ -53,6 +53,7 @@ The owner installs the lane into a Godot project with `rigorkit install --lane g
 - RF-11: THE SYSTEM SHALL record the upstream source, its Apache-2.0 license copy and the modification notice for every adapted member, and SHALL exclude any version or date claim that was not verified against the real engine or is not labelled unverified.
 - RF-12: THE SYSTEM SHALL update the pack READMEs, the lane table, `AGENTS.md` and the factory-lanes capability so that the game lane and each new member appear with their current names.
 - RF-13: THE SYSTEM SHALL describe the game lane, its stations, its errors and its notices only with factory, lane, department and station, and the lane SHALL appear in the installer listing and in `doctor`.
+- RF-14: THE SYSTEM SHALL provide the mechanical parts of the game stations as POSIX sh scripts bundled with the member (`iteration-log.sh`: journal entries, pass count, budget state, last kept build; `playtest-status.sh`: evidence records and the overall state) so the agent does not count, format or judge them by hand; the stations call them and keep only the judgment in text (amendment AMEND-031-B, owner, 2026-12-14).
 
 ## Non-functional requirements
 - The content check (naming, role, length) and the content ratchet pass; a new baseline including the new packs is captured in this change with the owner approving its size.
@@ -154,6 +155,17 @@ The owner installs the lane into a Godot project with `rigorkit install --lane g
 | RF-13.E1 | edge | a station notice at the first use | the owner reads it | it opens with the department and its actions and names no skill |
 | RF-13.F1 | failure | the lane definition is invalid | install | `error: lane game:` and nothing is written |
 | RF-13.S1 | security | n/a: wording only | | |
+
+### RF-14
+| ID | Type | Given | When | Then |
+|---|---|---|---|---|
+| RF-14.H1 | happy | a journal with a baseline and two passes, budget 3 | `iteration-log.sh status` | passes used 2 of 3, remaining 1, last kept build named, exit 0 |
+| RF-14.H2 | happy | evidence with every check green and a human result quoted with its date | `playtest-status.sh status` | `playtest: green`, exit 0 |
+| RF-14.E1 | edge | budget spent | status | exit 3 and "budget spent"; adding another pass is refused |
+| RF-14.E2 | edge | a correction line for a check | status | the latest line of that check and source wins |
+| RF-14.F1 | failure | automated checks all green and no human record | status | `playtest: pending`, exit 2, never green |
+| RF-14.F2 | failure | a human green without the owner's quote and date, or a malformed field | add | refused with exit 2, nothing written |
+| RF-14.S1 | security | a field with `\|`, a newline or shell syntax, or a journal path with spaces | add or status | refused or handled as data; nothing is executed or evaluated |
 
 ## Out of scope
 Unity, Unreal, web engines and other engine packs; genre skills; publishing (Steam, itch); art, shader, audio, dialogue and save skills; the upstream router and trigger-eval tooling; a game design document skill; any Python helper; changing the software lane; automatic generation of engine skills; running a real game session by an agent.

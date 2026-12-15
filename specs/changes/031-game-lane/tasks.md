@@ -1,9 +1,9 @@
 # Tasks — 031-game-lane
 ## Resume state
 Stage: Build · Approvals: spec, plan and tasks approved 2026-12-14; B1 and B2 accepted by the owner 2026-12-14.
-Authorized blocks: B1 (accepted), B2 (accepted), B3 (accepted), B4 (autonomous run authorized by the owner) · Current block: B4 · Current task: T11 (owner approval of baseline size).
+Authorized blocks: B1-B3 (accepted), B4 (T9, T10 done; T11 and T12 wait for B5), B5 (scripts now, devbooster plugin later; autonomous run authorized by the owner 2026-12-14) · Current block: B5 · Current task: T13.
 Pending/blockers: frozen-tests checker cannot run (constitution declares no Test paths; pending, not green); baseline size and VERSION bump (B4); owner acceptance of B1.
-Next step: owner approves baseline size (game 2705, godot 2771 estimated tokens) and decides VERSION.
+Next step: B5 red tests, then the scripts and the stations; then T11 baseline and T12 VERSION with the owner.
 Review stations: B1 review corrected (031-game-lane-review tests); B2 independent review 2026-12-14: needs changes (1 defect D1, 6 improvements) — D1, I1-I5 corrected and pinned by 031-game-playtest-review.test.mjs, I6 wording fixed in plan and tasks; untested: behavior with a real agent, install for non-claude agents. · Approval decision: pending owner.
 References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
 Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
@@ -53,5 +53,17 @@ Reviewers: sdd-reviewer.
 - [x] T10. Write the pack READMEs, the lane table, and amend `README.md`, `AGENTS.md` and `specs/capabilities/factory-lanes/spec.md`. (RF-12, RF-13) [docs · rigorkit]
 - [ ] T11. Capture the new content baseline; owner approves its size. (NFR) [tool · rigorkit]
 - [ ] T12. Owner decides the VERSION bump for the release; do not bump without the owner. (NFR) [release · rigorkit]
+
+
+### B5 — Mechanics in scripts (RF-14, AMEND-031-B)
+Tasks: T13, T14, T15 · Depends on: B1, B2 · Runs before T11 and T12 so the baseline is captured on the final sizes.
+Done when: both scripts exist as assets of their stations with tests; the stations call them and no longer describe counting, formatting or state judgment by hand; frozen B1/B2 tests are amended only where an owner-approved amendment says so.
+Read: spec RF-14, INV-2, INV-7; the two station texts.
+Preserve: owner-only approval and human result rules, which stay in the station text.
+Verify: scenarios RF-14.*; all 031 suites; the content ratchet is measured after T15.
+Reviewers: sdd-reviewer.
+- [ ] T13. Tests (red) for `iteration-log.sh` and `playtest-status.sh`. (RF-14) [test · rigorkit]
+- [ ] T14. Implement both scripts as assets of `game-iteration` and `game-playtest`. (RF-14) [script · rigorkit]
+- [ ] T15. Make the stations call the scripts and drop the hand-run mechanics; amend frozen wording tests only with owner approval. (RF-14) [skill · rigorkit]
 
 Trace real dependencies; reuse valid evidence. No time-box/internal-task stops. Decisions/blockers/restricted checks→owner; [x] needs evidence, every commit approval. Final full spec/plan/diff/integration review; owner accepts each slice.
