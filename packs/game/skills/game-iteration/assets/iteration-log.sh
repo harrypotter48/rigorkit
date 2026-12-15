@@ -17,11 +17,12 @@ field() { # field <name> <value>
   case $2 in *'
 '*) die "$1 contains a newline" ;; esac
 }
-number() { case $1 in '' | *[!0-9]*) return 1 ;; esac; [ "$1" -ge 1 ]; }
+number() { case $1 in '' | 0* | *[!0-9]*) return 1 ;; esac; [ "${#1}" -le 6 ]; }
 
 cmd=${1:-}
 file=${2:-}
 [ -n "$file" ] || die "usage: init|add|status <journal> ..."
+case $file in -*) file=./$file ;; esac
 header='^# iterations \(budget: [0-9]+\)$'
 read_budget() { sed -n 's/^# iterations (budget: \([0-9][0-9]*\))$/\1/p' "$file" | head -n 1; }
 max_pass() { awk -F' [|] ' '/^- pass [0-9]+ [|]/ { split($1, a, " "); if (a[3] + 0 > m) m = a[3] + 0 } END { print m + 0 }' "$file"; }
@@ -39,14 +40,15 @@ case $cmd in
     [ -f "$file" ] && grep -Eq "$header" "$file" || die "no journal at $file: run init first"
     case $decision in baseline | kept | kept-pending-playtest | discarded | restored) ;; *) die "decision must be baseline, kept, kept-pending-playtest, discarded or restored" ;; esac
     field change "$change"; field evidence "$evidence"; field build "$build"; field next "$next"
-    budget=$(read_budget); used=$(max_pass); has_base=$(count_of baseline)
+    budget=$(read_budget); number "$budget" || die "the journal budget is not a positive number without leading zeros"
+    used=$(max_pass); has_base=$(count_of baseline)
     case $decision in
       baseline)
         [ "$has_base" -eq 0 ] && [ "$used" -eq 0 ] || die "the baseline is pass 0 and is recorded once, first"
         pass=0 ;;
       restored)
         [ "$has_base" -gt 0 ] && [ "$used" -ge 1 ] || die "a restore follows a discarded pass"
-        awk -F' [|] ' -v p="- pass $used" '$1 == p && $2 == "discarded" { f = 1 } END { exit f ? 0 : 1 }' "$file" || die "pass $used was not discarded: nothing to restore"
+        awk -F' [|] ' -v p="- pass $used" '$1 == p { last = $2 } END { exit last == "discarded" ? 0 : 1 }' "$file" || die "pass $used does not end in a discard: nothing to restore"
         pass=$used ;;
       *)
         [ "$has_base" -gt 0 ] || die "record the baseline (pass 0) before the first pass"
@@ -58,7 +60,8 @@ case $cmd in
     ;;
   status)
     [ -f "$file" ] && grep -Eq "$header" "$file" || die "no journal at $file"
-    budget=$(read_budget); used=$(max_pass)
+    budget=$(read_budget); number "$budget" || die "the journal budget is not a positive number without leading zeros"
+    used=$(max_pass)
     if [ "${3:-}" = "--budget" ]; then
       number "${4:-}" || die "--budget needs a positive whole number"
       [ "$4" -eq "$budget" ] || die "discrepancy: the approved budget is $4 and the journal says $budget; the approved plan wins, tell the owner"
