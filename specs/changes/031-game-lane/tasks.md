@@ -1,0 +1,57 @@
+# Tasks — 031-game-lane
+## Resume state
+Stage: Design (plan and tasks approved) · Approvals: spec, plan and tasks approved by the owner 2026-12-14.
+Authorized blocks: none · Current block: none · Current task: none.
+Pending/blockers: baseline size decision (B4); VERSION bump decision (B4); block authorization.
+Next step: owner authorizes B1 (tests first).
+Review stations: none yet · Approval decision: pending.
+References: spec 031 (RF-1..RF-13, INV-1..INV-8), plan 031, upstream clone read-only.
+Dependencies checked: `lib/lane-def.sh`, `install.sh`, `lanes/software/lane.yaml`, `packs/sdd` stations.
+Freeze: pending (test(red) per block, pinned by the owner).
+
+## Functional blocks
+### B1 — The game lane installs with its Build station (RF-1, RF-2, RF-3, RF-4, RF-5, RF-13)
+Tasks: T1, T2, T3 · Depends on: none.
+Done when: `install --lane game` installs, the listing and `doctor` show the lane in factory language, the software lane is unchanged, and `game-iteration` states the approved-plan loop and budget stop.
+Read: spec RF-1..RF-5, RF-13, INV-1, INV-6, INV-7; plan structure rows for `lanes/game` and `game-iteration`.
+Preserve: `lanes/software`, every `sdd-*` name and trigger.
+Verify: scenarios RF-1.*, RF-2.*, RF-3.*, RF-4.*, RF-5.*, RF-13.*; software lane regression; content check.
+Reviewers: sdd-reviewer.
+- [ ] T1. Write `tools/test/031-game-lane.test.mjs` for the lane scenarios (red). (RF-1, RF-2, RF-3, RF-13) [test · rigorkit]
+- [ ] T2. Create `lanes/game/lane.yaml` declaring `core, sdd, game` for now. (RF-1, RF-2) [lane · rigorkit]
+- [ ] T3. Create `packs/game/skills/game-iteration/SKILL.md` adapted from upstream with owner approval, budget, journal and revert. (RF-4, RF-5) [skill · rigorkit]
+
+### B2 — Playtest evidence stays pending until a human plays (RF-6, RF-7)
+Tasks: T4, T5 · Depends on: B1.
+Done when: `game-playtest` labels automated vs human evidence and `game-playtest-reviewer` is readonly with the nine-field report.
+Read: spec RF-6, RF-7, INV-2; upstream `playtesting.md` (read-only).
+Preserve: `sdd-verify` gates; reviewer contract of the capability (RF-9).
+Verify: scenarios RF-6.*, RF-7.*; content check for agent prefix, role and readonly.
+Reviewers: sdd-reviewer.
+- [ ] T4. Add tests for station and agent content (red). (RF-6, RF-7) [test · rigorkit]
+- [ ] T5. Create `game-playtest` and `game-playtest-reviewer`, and add `game-playtest` to Verify in the lane. (RF-6, RF-7) [skill, agent · rigorkit]
+
+### B3 — Godot checks run in sh and respect the project version (RF-8, RF-9)
+Tasks: T6, T7, T8 · Depends on: B1.
+Done when: `run_smoke.sh` and `test_runner.gd` pass and fail correctly against a fixture with a fake `godot`, the members read `config/features`, and the lane declares `godot`.
+Read: spec RF-8, RF-9, INV-4; plan algorithms; upstream Godot skills (read-only).
+Preserve: no Python anywhere; no cross-pack paths.
+Verify: scenarios RF-8.*, RF-9.*; manual run on the installed Godot 4.8 recorded as pending until executed.
+Reviewers: sdd-reviewer.
+- [ ] T6. Add fixture project, fake `godot` shim and tests for the scripts (red). (RF-8, RF-9) [test · rigorkit]
+- [ ] T7. Create `godot-gdscript` and `godot-gdscript-headless-testing` with their assets. (RF-8, RF-9) [skill · rigorkit]
+- [ ] T8. Add `godot` to the packs of the lane. (RF-1) [lane · rigorkit]
+
+### B4 — Provenance, docs and baseline (RF-10, RF-11, RF-12, NFR)
+Tasks: T9, T10, T11, T12 · Depends on: B1, B2, B3.
+Done when: each new pack has NOTICE, license copy, README and modification notes; docs name the lane and members; a new baseline including the new packs is captured with the owner's approval of its size.
+Read: spec RF-10..RF-12, INV-3; `packs/sdd/NOTICE.md`; `AGENTS.md:68`.
+Preserve: existing packs at their baselines.
+Verify: scenarios RF-10.*, RF-11.*, RF-12.*; `measure-content.mjs` against the new baseline.
+Reviewers: sdd-reviewer.
+- [ ] T9. Add `NOTICE.md` and `LICENSE-APACHE-2.0` to `packs/game` and `packs/godot`, and modification notes in each adapted member. (RF-11) [docs · rigorkit]
+- [ ] T10. Write the pack READMEs, the lane table, and amend `README.md`, `AGENTS.md` and `specs/capabilities/factory-lanes/spec.md`. (RF-12, RF-13) [docs · rigorkit]
+- [ ] T11. Capture the new content baseline; owner approves its size. (NFR) [tool · rigorkit]
+- [ ] T12. Owner decides the VERSION bump for the release; do not bump without the owner. (NFR) [release · rigorkit]
+
+Trace real dependencies; reuse valid evidence. No time-box/internal-task stops. Decisions/blockers/restricted checks→owner; [x] needs evidence, every commit approval. Final full spec/plan/diff/integration review; owner accepts each slice.
