@@ -5,8 +5,8 @@ Tool-neutral skills and agents for Claude Code, Codex, Cursor and OpenCode, grou
 
 ## Factory departments, lanes and packs
 - Rigorkit organizes verified work through Understand, Design, Build, Verify and Learn. Departments are responsibilities, not a rigid waterfall: test preparation can precede code and findings can return to earlier work.
-- A lane adapts departments to a work type; software and game are the implemented lanes. Prompts and executable plugin/workflow engines remain deferred.
-- A pack distributes named capabilities. sdd provides software activities; game (lane stations) and godot (engine specialists) serve the game lane; design/security/architecture/frontend remain specialists with unchanged triggers and member names. core adds optional project initialization/context alongside unchanged global-only rules/scripts.
+- A lane adapts departments to a work type; software, game and growth are the implemented lanes. Prompts and executable plugin/workflow engines remain deferred.
+- A pack distributes named capabilities. sdd provides software activities; game (lane stations) and godot (engine specialists) serve the game lane; design/security/architecture/frontend remain specialists with unchanged triggers and member names. growth supplies the five commercial stations; core adds optional project initialization/context alongside unchanged global-only rules/scripts.
 - .rigorkit/project.yaml is a project-owned declarative agreement, not execution/approval state. Invoke core-context when available; absent read approved project refs and report routing gaps; no config means default software departments. Configuration never grants authority or weakens mandatory reviewers/checks/gates.
 - core-init interviews/proposes before approved writes; configuration-only never calls sdd-init. Direct sdd-init/adopt stay usable without core; no auto-migration/installation or project rewriting.
 - The pack stays the namespace of its members: `<pack>-<role>`. `--pack` and the pack folders keep their names.

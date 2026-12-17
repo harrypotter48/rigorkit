@@ -1,0 +1,10 @@
+schema: 1
+name: growth
+description: Qualify buyer requests against a demonstrated offer and prepare commercial drafts for review.
+packs: [growth]
+departments:
+  understand: [growth-research]
+  design: [growth-offer]
+  build: [growth-prospect]
+  verify: [growth-verify]
+  learn: [growth-review]
