@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.1
+Global rules: unchanged
+New packs: none
+
+- `harness-hook` finds the DevBooster that Rigorkit installed (`~/.dev-productivity-suite/bin`) before PATH when redirecting to `devbooster run`.
+- `rigorkit doctor` notes, per project, when DevBooster supports `run` but `.devbooster/config.yaml` declares no tasks (propose them with `core-init`) or the Claude Code/Codex harness hooks are missing (with the `install --harness` command). Notes never change the exit status or write files.
+- `core-init` proposes the `.devbooster/config.yaml` run tasks from the project's declared scripts.
+
 ## 0.12.0
 Global rules: unchanged
 New packs: none

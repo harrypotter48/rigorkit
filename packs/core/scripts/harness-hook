@@ -269,7 +269,10 @@ function devboosterReady(cwd, task) {
       if (inRun && new RegExp(`^\\s+${task}:`).test(line)) declared = true;
     }
     if (!declared) return false;
-    return spawnSync('devbooster', ['supports', 'run'], { encoding: 'utf8', timeout: 5000, env: process.env }).status === 0;
+    // 034 RF-1/RF-2: the managed DevBooster first, then PATH; fixed paths and argv, nothing from the input.
+    const managed = path.join(process.env.HOME || '/nonexistent', '.dev-productivity-suite', 'bin', 'devbooster');
+    return [managed, 'devbooster'].some((bin) => (bin !== managed || existsSync(bin))
+      && spawnSync(bin, ['supports', 'run'], { encoding: 'utf8', timeout: 5000, env: process.env }).status === 0);
   } catch { return false; }
 }
 

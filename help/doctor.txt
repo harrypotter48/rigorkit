@@ -9,6 +9,10 @@ copies, or no longer exists. A project that declares no lane is noted as
 assuming the software lane, with the command that declares it; that note
 changes nothing and does not make doctor exit 1. A custom lane that
 replaces an official one is reported.
+When DevBooster supports `run`, a project without run tasks in
+.devbooster/config.yaml is noted with the core-init step, and one with tasks
+but no rigorkit harness hooks (Claude Code or Codex) with the install
+command; both notes change nothing and do not make doctor exit 1.
 
 The only repair is the execute bit of official helper scripts in the clone;
 custom scripts are only reported.
