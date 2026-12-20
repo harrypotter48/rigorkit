@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0
+Global rules: unchanged
+New packs: none
+
+- `harness-hook pretool` now points raw test, build, lint and typecheck commands to `devbooster run <task>` when the project declares the task in `.devbooster/config.yaml` and DevBooster supports `run`; otherwise it keeps the `test-summary`/`first-error` guidance.
+- SDD: a valid `test(red)` (assertion failure via `devbooster run test`) is committed without owner approval, `test(amend)` needs a cited reason instead of prior approval, and plan and tasks no longer wait for owner approval. Hash and integrity checks, reviewers, the spec gate and slice acceptance are unchanged.
+
 ## 0.11.0
 Global rules: unchanged
 New packs: game, godot
