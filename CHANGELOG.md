@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.2
+Global rules: unchanged
+New packs: none
+
+- `rules-check` treats a `.devbooster/config.yaml` that declares only `run:` tasks (no top-level `rules:`) as holding no mechanical rules, so a project that adopts `devbooster run` without rules no longer gets a rule-engine error.
+
 ## 0.12.1
 Global rules: unchanged
 New packs: none

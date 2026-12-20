@@ -22,7 +22,13 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || stop 'not a Git repositor
 # RF-5.E1: no tracked rules file.
 # The pathspecs are resolved from the work tree root so a caller in a subdirectory gets the same answer.
 top=$(git rev-parse --show-toplevel 2>/dev/null) || stop 'not a Git repository'
-[[ -n $(git -C "$top" ls-files -- .devbooster/config.yaml '*/.devbooster/config.yaml' 2>/dev/null | head -n 1) ]] || stop 'project has no mechanical rules'
+# 035 RF-1, RF-2: a config that declares a top-level `run:` and no top-level `rules:` only holds run tasks, not rules.
+has_rules=0
+while IFS= read -r -d '' f; do
+  if grep -q '^run:' "$top/$f" 2>/dev/null && ! grep -q '^rules:' "$top/$f" 2>/dev/null; then continue; fi
+  has_rules=1; break
+done < <(git -C "$top" ls-files -z -- .devbooster/config.yaml '*/.devbooster/config.yaml' 2>/dev/null)
+[[ $has_rules -eq 1 ]] || stop 'project has no mechanical rules'
 
 # RF-5.H1: the engine, found like code-context and git-compact do (INV-6: never named in the output).
 engine=
