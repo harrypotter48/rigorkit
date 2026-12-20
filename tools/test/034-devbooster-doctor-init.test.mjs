@@ -25,7 +25,7 @@ function hookBox(t, { managed, onPath, marker }) {
   const root = mkdtempSync(path.join(tmpdir(), 'rigorkit-034-'));
   const HOME = path.join(root, 'home'); const bin = path.join(root, 'bin'); const project = path.join(root, 'project');
   mkdirSync(bin); mkdirSync(path.join(project, '.devbooster'), { recursive: true });
-  writeFileSync(path.join(project, '.devbooster/config.yaml'), 'schema: 1\nrun:\n  test: [echo, test]\n');
+  writeFileSync(path.join(project, '.devbooster/config.yaml'), 'schema: 1\nrun:\n  test: [echo, test]\n  typecheck: [echo, typecheck]\n');
   if (managed) fake(path.join(HOME, '.dev-productivity-suite/bin/devbooster'), { answer: managed });
   if (onPath) fake(path.join(bin, 'devbooster'), { answer: onPath, marker });
   const env = { PATH: `${bin}:${NODE}:/usr/bin:/bin`, HOME };
