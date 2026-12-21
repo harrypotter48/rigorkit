@@ -122,9 +122,10 @@ test('034: RF-3.S1 a project path with a space is shell-quoted in the command an
   assert.equal(readdirSync(p).sort().join(), before);
 });
 
-test('034: INV-1 the doctor help and man page mention the DevBooster guidance', () => {
-  assert.match(read('help/doctor.txt'), /DevBooster/);
-  assert.match(read('man/man1/rigorkit.1'), /DevBooster/);
+test('034: INV-1 the README documents the DevBooster guidance of doctor; the help files stay byte-identical (021)', () => {
+  const doc = read('README.md');
+  assert.match(doc, /rigorkit doctor.*DevBooster supports `run`/s);
+  assert.doesNotMatch(read('help/doctor.txt'), /DevBooster/);
 });
 
 // ---- core-init (RF-6, RF-7) --------------------------------------------------------------------------------------
