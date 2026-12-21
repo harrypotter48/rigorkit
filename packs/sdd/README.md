@@ -69,7 +69,7 @@ The owner supplies a feature intent; `sdd-slice` proposes stories/tickets that e
 |---|---|---|
 | Slice | Intent, relevant repo/vault facts | Smallest independently useful outcomes, dependencies and owner-selected priority |
 | Specify + clarify | Selected outcome, applicable decisions | Behavior/acceptance/scenarios/exclusions clarified; owner approves WHAT |
-| Design + plan | Approved spec, actual consumers/contracts | Minimum design and internal tasks; new technical decisions and HOW approved |
+| Design + plan | Approved spec, actual consumers/contracts | Minimum design and internal tasks; new technical decisions approved |
 | Prepare tests | Agreed scenarios and test strategy | Discriminating tests; intended behavioral failure or valid existing coverage recorded |
 | Build | Approved references and test evidence | Minimum implementation, permitted test results, diff and unresolved items |
 | Review + accept | Spec, decisions, accumulated diff and evidence | Compliance and architecture checked separately; owner accepts this slice |
@@ -118,7 +118,7 @@ node specs/scripts/check-frozen-tests.mjs --base <confirmed-base> --red <approve
 node specs/scripts/check-branch-trace.mjs --base <confirmed-base>
 ```
 
-Frozen checks pin the constitution test policy to the approved red and inspect intermediate commits and staged/unstaged/untracked tests, including edit/revert and rename/deletion. Only `test(amend):` with an `AMEND-...` or `spec.md#...` citation passes its lexical amendment gate; owner approval and actual amendment remain reviewer responsibilities. Every real commit still needs explicit approval; `test(red):`, `test(green):`, `test(amend):` and `refactor(<id>):` are proposed conventions, not automatic actions.
+Frozen checks pin the constitution test policy to the approved red and inspect intermediate commits and staged/unstaged/untracked tests, including edit/revert and rename/deletion. Only `test(amend):` with an `AMEND-...` or `spec.md#...` citation passes its lexical amendment gate; owner approval and actual amendment remain reviewer responsibilities. Every real commit still needs explicit approval except `test(red):` and `test(amend):`, committed once their checks pass; `test(green):` and `refactor(<id>):` are proposed conventions, not automatic actions.
 
 Branch trace flags unexplained branch additions in JS/TS hunks, checking the index and worktree independently and inspecting executable template interpolations. References can be RF scenario IDs or INV IDs; deleted/other-hunk references do not count. This is lexical evidence only, not an AST/semantic proof: explain false positives with the owner and never add meaningless markers to manufacture green. Checks precede reviewers when applicable; no frozen red for an approved trivial/manual-only exception must be explicitly recorded.
 

@@ -1,5 +1,5 @@
 # rigorkit
-A factory for rigorous, tool-neutral work: common departments, specialized processes and human approval gates. The software and game lanes are available today. Supports Claude Code, Codex, Cursor and OpenCode. Install only the packs you need.
+A factory for rigorous, tool-neutral work: common departments, specialized processes and human approval gates. The software, game and growth lanes are available today. Supports Claude Code, Codex, Cursor and OpenCode. Install only the packs you need.
 
 ## From a feature to an accepted slice
 
@@ -54,7 +54,7 @@ A **department** is a common responsibility. A **lane** adapts those responsibil
 
 Departments are the Factory interface. On entry, tell the user the department and its actions. On exit, report the result and the next department or approval. Include any first-use skill notice in the entry update as a department action. Share skill names only when asked. A skill switch within the same department needs no new announcement.
 
-These are responsibilities, not a rigid waterfall. TDD prepares tests before code; verification can return work to an earlier department. Earlier slice/triage/test-commit gates remain. Software uses SDD internally; the game lane reuses it and adds its own stations. Future lanes such as QA or Growth can use their own activities, deliverables and evidence under the same departments. Prompt processes, distributable plugins and a workflow engine are deferred. `design`, `security`, `architecture` and `frontend` remain specialists with their existing names and mandatory triggers.
+These are responsibilities, not a rigid waterfall. TDD prepares tests before code; verification can return work to an earlier department. Earlier slice/triage/test-commit gates remain. Software uses SDD internally; the game lane reuses it and adds its own stations. Growth uses five stations to validate offers, qualify buyer requests and prepare demo drafts. Prompt processes, distributable plugins and a workflow engine are deferred. `design`, `security`, `architecture` and `frontend` remain specialists with their existing names and mandatory triggers.
 
 ### Initialize or adopt a project
 Install `core,sdd` or `all`, then ask your agent to run **core-init**. It interviews you about outcomes, existing work, constraints and evidence, then proposes the department mapping and exact configuration/instructions diff for approval. Existing work and custom rules are preserved. An unfamiliar domain gets questions and a draft, not invented expertise or a runnable process.
@@ -90,6 +90,7 @@ Configuration is interpreted by the agent, not enforced by a new parser or runti
 | [design](packs/design/README.md) | UX/UI criteria, accessibility, capture checklist and advisory interface review |
 | [security](packs/security/README.md) | Threat modeling, secure defaults and security review |
 | [game](packs/game/README.md) | Game lane stations: bounded iteration passes and playtest evidence, with sh helpers; engine neutral |
+| [growth](packs/growth/README.md) | Commercial research, offer scope, Workana prospecting, verification and review |
 | [godot](packs/godot/README.md) | Godot 4 specialists: GDScript guidance, compile check, headless test runner and smoke script |
 
 ## Install
@@ -100,9 +101,9 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/harrypotter48/rigorkit/mai
 ```
 On a terminal the installer asks one question: whether to also install the global rules of `core` (no stations) for the tools it finds (`~/.claude`, `$CODEX_HOME` or `~/.codex`, `~/.config/opencode`). Answer `n`, or set `RIGORKIT_NO_RULES=1`, to skip it. Open a new shell, then install the factory for a lane into a repository (the software lane installs the packs it uses):
 ```bash
-rigorkit install --lane software --agent claude --project ~/code/my-repo   # or: --lane game
+rigorkit install --lane software --agent claude --project ~/code/my-repo
 ```
-Packs can still be installed one by one (`rigorkit install --pack core,sdd ...`). A project declares its lane with `rigorkit lane set software --project ~/code/my-repo` (or `game`; see `rigorkit install --lane game`); one that declares none is treated as software, and `rigorkit doctor` says so. Your own lanes live in `~/.rigorkit/custom/lanes/<name>/lane.yaml` and replace an official lane of the same name.
+Use `rigorkit install --lane game` for game production or `rigorkit install --lane growth` for commercial work with the same agent and scope options. Packs can still be installed one by one (`rigorkit install --pack core,sdd ...`). A project declares its lane with `rigorkit lane set software --project ~/code/my-repo` (or `game` or `growth`); one that declares none is treated as software, and `rigorkit doctor` says so. Your own lanes live in `~/.rigorkit/custom/lanes/<name>/lane.yaml` and replace an official lane of the same name.
 Install more globally only if you want it (`rigorkit install --pack core,sdd --agent claude --global`); to add just the rules later: `rigorkit install --pack core --agent claude --global --rules-only`.
 In that repository ask your agent for `sdd-init` (or `sdd-adopt` for existing code), then for a feature start with `sdd-slice`.
 
@@ -195,7 +196,7 @@ rigorkit scan --save ~/workspace
 
 Then `rigorkit update` also asks, per outdated project, whether to update it: unedited copies are replaced, edited ones are asked overwrite or keep with the diff, projects installed from another clone get their own question, records of deleted folders can be removed and an old `specs/backlog.md` can be renamed to `specs/roadmap.md`. Nothing is committed or staged; review the changes with git.
 
-`rigorkit doctor` reports the clone version and local changes, custom items that shadow official ones, edited or missing global copies, packs recorded but no longer shipped, and every registered project's version (outdated or not), development clone, edited copies and missing folders. It only repairs the execute bit of official scripts and exits 1 when something needs attention.
+`rigorkit doctor` reports the clone version and local changes, custom items that shadow official ones, edited or missing global copies, packs recorded but no longer shipped, and every registered project's version (outdated or not), development clone, edited copies and missing folders. It only repairs the execute bit of official scripts and exits 1 when something needs attention. When DevBooster supports `run`, it also notes (without changing the exit status or writing anything) a project with no run tasks in `.devbooster/config.yaml`, with the `core-init` step, and a project with tasks but no harness hooks for Claude Code or Codex, with the `rigorkit install --harness` command.
 
 ### Update from 0.2.0
 0.2.0 has no `rigorkit update`. Move the clone to 0.3.0 once by hand; if git refuses because you edited a file in `~/.rigorkit`, move that edit to the custom area (`~/.rigorkit/custom`) first:

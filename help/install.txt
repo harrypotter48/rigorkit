@@ -7,6 +7,7 @@ run each department and, with --global, the rules, into each coding agent's
 folders. A lane comes from this clone and from ~/.rigorkit/custom/lanes; a custom
 lane replaces the official lane with the same name. A lane that names a pack or
 a station that does not exist stops the install before anything is written.
+For on-demand commercial work, use --lane growth. See --list for its stations.
 Packs can still be installed one by one with --pack; they come from this clone
 and from ~/.rigorkit/custom/packs, and a custom pack replaces the official one.
 

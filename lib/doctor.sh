@@ -10,6 +10,12 @@ LANE_ROOT="$CODE"; LANE_CUSTOM="$CODE/custom"
 STATE="$HOME/.local/state/rigorkit"
 REC="$STATE/global"
 ISSUES=0
+# 034: does a DevBooster (managed first, then PATH) answer `supports run`?
+DB_RUN=0
+for c in "$HOME/.dev-productivity-suite/bin/devbooster" devbooster; do
+  if [ "$c" = devbooster ]; then command -v devbooster >/dev/null 2>&1 || continue; else [ -x "$c" ] || continue; fi
+  if "$c" supports run >/dev/null 2>&1; then DB_RUN=1; break; fi
+done
 
 case "${1-}" in
   -h|--help) rk_helpfile "$CODE/help/doctor.txt"; exit 0 ;;
@@ -96,6 +102,20 @@ if [ -d "$STATE/projects" ] && [ ! -L "$STATE/projects" ]; then
     [ "$ne" -gt 0 ] && { line="$line $ne edited"; attn=1; }
     [ "$nm" -gt 0 ] && { line="$line $nm missing copies"; attn=1; }
     if [ "$attn" -eq 1 ]; then issue "$line"; else display_safe heading "$line"; fi
+    # 034 RF-3..RF-5: DevBooster run tasks and harness hooks; warnings only, never an exit status, never a write.
+    if [ "$DB_RUN" -eq 1 ]; then
+      q="$p"; case "$p" in *[!A-Za-z0-9/._-]*) q="'$(printf '%s' "$p" | sed "s/'/'\\''/g")'" ;; esac
+      if ! awk '/^run:[[:space:]]*$/{r=1;next} /^[^[:space:]]/{r=0} r&&/^[[:space:]]+[A-Za-z]/{f=1} END{exit !f}' "$p/.devbooster/config.yaml" 2>/dev/null; then
+        display_safe warning "  no DevBooster run tasks declared · propose them: run the core-init skill (configuration only) in $q"
+      else
+        for a in claude:.claude/settings.json codex:.codex/hooks.json; do
+          dir="${a#*:}"; dir="${dir%%/*}"
+          if [ -d "$p/$dir" ] && ! grep -q 'rigorkit script harness-hook' "$p/${a#*:}" 2>/dev/null; then
+            display_safe warning "  harness hooks missing for ${a%%:*} · rigorkit install --harness --agent ${a%%:*} --project $q"
+          fi
+        done
+      fi
+    fi
     # 029 RF-7: a project that declares no lane is treated as software; say so, give the command, never change anything.
     if lane="$(project_lane "$p")"; then
       if [ -z "$lane" ]; then

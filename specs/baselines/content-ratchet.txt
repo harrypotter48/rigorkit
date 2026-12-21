@@ -124,6 +124,46 @@
       "loadedTokens": 1255
     },
     {
+      "kind": "skill",
+      "pack": "growth",
+      "path": "packs/growth/skills/growth-offer/SKILL.md",
+      "name": "growth-offer",
+      "descriptionCharacters": 141,
+      "loadedTokens": 226
+    },
+    {
+      "kind": "skill",
+      "pack": "growth",
+      "path": "packs/growth/skills/growth-prospect/SKILL.md",
+      "name": "growth-prospect",
+      "descriptionCharacters": 161,
+      "loadedTokens": 389
+    },
+    {
+      "kind": "skill",
+      "pack": "growth",
+      "path": "packs/growth/skills/growth-research/SKILL.md",
+      "name": "growth-research",
+      "descriptionCharacters": 143,
+      "loadedTokens": 234
+    },
+    {
+      "kind": "skill",
+      "pack": "growth",
+      "path": "packs/growth/skills/growth-review/SKILL.md",
+      "name": "growth-review",
+      "descriptionCharacters": 160,
+      "loadedTokens": 213
+    },
+    {
+      "kind": "skill",
+      "pack": "growth",
+      "path": "packs/growth/skills/growth-verify/SKILL.md",
+      "name": "growth-verify",
+      "descriptionCharacters": 150,
+      "loadedTokens": 428
+    },
+    {
       "kind": "agent",
       "pack": "sdd",
       "path": "packs/sdd/agents/sdd-approver.md",

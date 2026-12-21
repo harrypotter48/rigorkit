@@ -142,6 +142,8 @@ const REFUSALS = {
   gitRead: "rigorkit: use 'rigorkit script git-compact <log|diff|status>' instead of a raw git read.",
   search: "rigorkit: use 'rigorkit script code-context find <symbol> [path]' instead of a recursive search.",
 };
+// 033 RF-1/RF-2: a refused test, build, lint or typecheck carries its DevBooster task.
+const viaTask = (text, task) => ({ text, task });
 const KEYWORDS = new Set(['{', '!', 'if', 'then', 'else', 'elif', 'do', 'while', 'until']);
 const WRAPPER_VALUES = { env: ['-u', '-C', '-S'], sudo: ['-u', '-g', '-h', '-p', '-r', '-t', '-C', '-D'], nice: ['-n'], xargs: ['-n', '-I', '-P', '-L', '-s', '-d', '-E', '-a'], timeout: ['-s', '-k'] };
 const SCRIPT_RUNNERS = new Set(['npx', 'bunx']);
@@ -218,19 +220,19 @@ function judgeGit(words) {
 const PM_VALUES = ['--filter', '-F', '--dir', '-C', '--cwd', '-w', '--workspace', '--prefix', '--workspaces-root', '-r'];
 function judgeTool(head, words, afterPipe) {
   const rest = words.slice(1);
-  if (RUNNERS.includes(head)) return REFUSALS.test;
-  if (head === 'tsc' || head === 'eslint') return REFUSALS.build;
+  if (RUNNERS.includes(head)) return viaTask(REFUSALS.test, 'test');
+  if (head === 'tsc' || head === 'eslint') return viaTask(REFUSALS.build, head === 'tsc' ? 'typecheck' : 'lint');
   if (SCRIPT_RUNNERS.has(head)) {
     const tool = rest.find((w) => !w.startsWith('-'));
-    if (RUNNERS.includes(tool)) return REFUSALS.test;
-    if (tool === 'tsc' || tool === 'eslint') return REFUSALS.build;
+    if (RUNNERS.includes(tool)) return viaTask(REFUSALS.test, 'test');
+    if (tool === 'tsc' || tool === 'eslint') return viaTask(REFUSALS.build, tool === 'tsc' ? 'typecheck' : 'lint');
     return null;
   }
-  if (head === 'node' && rest.includes('--test')) return REFUSALS.test;
-  if (head === 'deno' && rest[0] === 'test') return REFUSALS.test;
-  if ((head === 'python' || head === 'python3') && rest[0] === '-m' && rest[1] === 'pytest') return REFUSALS.test;
-  if ((head === 'go' || head === 'cargo') && rest[0] === 'test') return REFUSALS.test;
-  if (head === 'next' && rest[0] === 'build') return REFUSALS.build;
+  if (head === 'node' && rest.includes('--test')) return viaTask(REFUSALS.test, 'test');
+  if (head === 'deno' && rest[0] === 'test') return viaTask(REFUSALS.test, 'test');
+  if ((head === 'python' || head === 'python3') && rest[0] === '-m' && rest[1] === 'pytest') return viaTask(REFUSALS.test, 'test');
+  if ((head === 'go' || head === 'cargo') && rest[0] === 'test') return viaTask(REFUSALS.test, 'test');
+  if (head === 'next' && rest[0] === 'build') return viaTask(REFUSALS.build, 'build');
   if (['yarn', 'npm', 'pnpm', 'bun'].includes(head)) {
     // skip the options of the package manager and their values, then `workspace <name>`, `run`, `exec` and `dlx`
     let args = [];
@@ -240,8 +242,10 @@ function judgeTool(head, words, afterPipe) {
     }
     if (args[0] === 'workspace') args = args.slice(2);
     if (args[0] === 'run' || args[0] === 'run-script' || args[0] === 'exec' || args[0] === 'dlx') args = args.slice(1);
-    if (args[0] === 'test' || args[0] === 't' || RUNNERS.includes(args[0])) return REFUSALS.test;
-    if (['build', 'lint', 'typecheck', 'tsc', 'eslint'].includes(args[0])) return REFUSALS.build;
+    if (args[0] === 'test' || args[0] === 't' || RUNNERS.includes(args[0])) return viaTask(REFUSALS.test, 'test');
+    if (['build', 'lint', 'typecheck'].includes(args[0])) return viaTask(REFUSALS.build, args[0]);
+    if (args[0] === 'tsc') return viaTask(REFUSALS.build, 'typecheck');
+    if (args[0] === 'eslint') return viaTask(REFUSALS.build, 'lint');
     return null;
   }
   if (head === 'rg' && !afterPipe) return REFUSALS.search;
@@ -252,6 +256,26 @@ function judgeTool(head, words, afterPipe) {
   return null;
 }
 
+// 033 RF-1/RF-2: redirect only when the project declares the task and DevBooster answers `supports run`.
+// The argv is fixed; nothing from the hook input reaches a command (INV-4).
+function devboosterReady(cwd, task) {
+  try {
+    const file = path.join(typeof cwd === 'string' && cwd !== '' ? cwd : process.cwd(), '.devbooster', 'config.yaml');
+    let inRun = false;
+    let declared = false;
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      if (/^run:\s*$/.test(line)) { inRun = true; continue; }
+      if (/^\S/.test(line)) inRun = false;
+      if (inRun && new RegExp(`^\\s+${task}:`).test(line)) declared = true;
+    }
+    if (!declared) return false;
+    // 034 RF-1/RF-2: the managed DevBooster first, then PATH; fixed paths and argv, nothing from the input.
+    const managed = path.join(process.env.HOME || '/nonexistent', '.dev-productivity-suite', 'bin', 'devbooster');
+    return [managed, 'devbooster'].some((bin) => (bin !== managed || existsSync(bin))
+      && spawnSync(bin, ['supports', 'run'], { encoding: 'utf8', timeout: 5000, env: process.env }).status === 0);
+  } catch { return false; }
+}
+
 function pretool() {
   const input = readInput();
   if (!input || input.tool_name !== 'Bash') return 0;
@@ -259,7 +283,10 @@ function pretool() {
   if (typeof command !== 'string' || command === '') return 0;
   const verdict = judgeAll(parseShell(command).commands);
   if (!verdict) return 0;
-  process.stderr.write(`${verdict}\n`);
+  const text = typeof verdict === 'string' ? verdict : devboosterReady(input.cwd, verdict.task)
+    ? `rigorkit: run it through 'devbooster run ${verdict.task}' (one line when it passes, first errors when it fails).`
+    : verdict.text;
+  process.stderr.write(`${text}\n`);
   return 2;
 }
 

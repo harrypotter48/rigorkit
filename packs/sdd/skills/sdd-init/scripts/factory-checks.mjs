@@ -77,7 +77,7 @@ export function checkFrozen({ root = process.cwd(), base, red, constitution = 's
     }
     // RF-8.F4/F5: index, worktree and untracked are independent inputs; no test-value logging.
     const pending = paths(git(root, ['diff', '--cached', '--name-only', '-z']) + git(root, ['diff', '--name-only', '-z']) + git(root, ['ls-files', '--others', '--exclude-standard', '-z'])).filter(match);
-    for (const file of pending) errors.push(`${file}: uncommitted frozen-test change requires approved amendment`);
+    for (const file of pending) errors.push(`${file}: uncommitted frozen-test change requires a cited test(amend)`);
     return { ok: !errors.length, errors, amended, red: selected };
   } catch (error) {
     return { ok: false, errors: [error.message], amended: [] };
