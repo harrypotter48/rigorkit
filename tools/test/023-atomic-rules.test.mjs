@@ -113,6 +113,18 @@ describe('023-atomic-rules-write', () => {
     assert.equal(mode(s.last), '600');
   });
 
+  test('RF-4.E2: a .bak that is a symbolic link is left alone', t => {
+    const s = setup(t);
+    put(s.file, 'current\n');
+    const kept = put(path.join(s.h.HOME, 'store/original.md'), 'original\n');
+    symlinkSync(kept, s.bak);
+    ok(s.install());
+    assert.ok(lstatSync(s.bak).isSymbolicLink(), 'the link was not replaced');
+    assert.equal(read(kept), 'original\n');
+    assert.ok(existsSync(s.last), 'the previous content went to .last');
+    assert.equal(read(s.last), 'current\n');
+  });
+
   test('RF-5.H1: update and rules removal keep the original backup', { skip: SKIP }, t => {
     const s = setup(t);
     put(s.file, 'original\n');
@@ -150,6 +162,21 @@ describe('023-atomic-rules-write', () => {
     assert.match(record, /^pair\tcore\tclaude$/m);
     assert.match(record, /^rules\tcore\tclaude\t/m);
     assert.doesNotMatch(record, /\tzed\t/);
+  });
+
+  test('RF-6.E2: a failed project install does not move the recorded version', t => {
+    const s = setup(t);
+    const project = path.join(s.h.HOME, 'project');
+    mkdirSync(project);
+    const install = packs => run('bash', [path.join(s.clone, 'install.sh'), '--project', project, '--pack', packs, '--agent', 'claude', '--force'], { env: s.env, cwd: s.h.HOME });
+    ok(install('core'));
+    const dir = path.join(path.dirname(RECORD(s.h.HOME)), 'projects');
+    const record = () => read(path.join(dir, readdirSync(dir)[0]));
+    assert.match(record(), /^version\t0\.3\.0$/m);
+    writeFileSync(path.join(s.clone, 'VERSION'), '0.4.0\n');
+    const o = install('core,zzz');
+    assert.notEqual(o.status, 0, o.out);
+    assert.match(record(), /^version\t0\.3\.0$/m);
   });
 
   test('RF-7.S1: update does not write a recorded file that is not the agent instruction file', { skip: SKIP }, t => {
