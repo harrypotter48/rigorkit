@@ -78,7 +78,7 @@ backup() { # real-file -> <real-file>.rigorkit.bak with the original mode (twin 
 }
 backup_rules() { # instruction file: .rigorkit.bak keeps the first content, later changes go to .last (023 RF-3, RF-4)
   local b="$1.rigorkit.bak" t
-  if [ -f "$b" ] && [ ! -L "$b" ]; then b="$b.last"; fi
+  if [ -e "$b" ] || [ -L "$b" ]; then b="$b.last"; fi   # anything there, a link too, is kept
   t="$( umask 077; mktemp "$1.rigorkit.bak.XXXXXX" )" || return 1
   ( umask 077; cp -p "$1" "$t" ) && mv -f "$t" "$b" || { rm -f "$t"; return 1; }
   say_safe "  backup $b"

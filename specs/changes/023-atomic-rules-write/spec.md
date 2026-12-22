@@ -28,7 +28,7 @@ After an interrupted or repeated write, the instruction file holds either its ol
 - RF-4: WHEN `<file>.rigorkit.bak` exists and the file is about to change, THE SYSTEM SHALL keep it and save the current content as `<file>.rigorkit.bak.last`.
 - RF-5: THE SYSTEM SHALL apply RF-1 to RF-4 to install, rules removal and update.
 ### Failure and update checks (H1)
-- RF-6: IF a run fails after writing some files, THEN THE SYSTEM SHALL record the rules already written and the packs that finished, and not the skills or agents of the unfinished pack.
+- RF-6: IF a run fails after writing some files, THEN THE SYSTEM SHALL record the rules already written and the packs that finished, and not the skills or agents of the unfinished pack; this applies to the global record, a failed project run records nothing.
 - RF-7: IF a `rules` record line names a file that is not that agent's instruction file, or a broken link, THEN `rigorkit update` SHALL write nothing there and report it.
 
 ## Non-functional requirements
@@ -48,6 +48,8 @@ Bash installer and POSIX sh CLI, no new dependency.
 | RF-5.H1 | happy | recorded global rules | update, then removal | same backup behaviour |
 | RF-6.F1 | failure | second file cannot be written | multi-agent install | first file recorded |
 | RF-6.E1 | edge | second pack fails | install of two packs | first pack recorded, second not installed in the record |
+| RF-4.E2 | edge | `.bak` is a symbolic link | change | link kept, previous content in `.last` |
+| RF-6.E2 | edge | project install dies | run | project record keeps its version |
 | RF-7.S1 | security | record names another file | update | file byte-equal, reported |
 
 ## Out of scope
@@ -66,3 +68,9 @@ Shell startup backups (`tools/install-remote.sh`, `lib/startup.sh`), harness set
 
 ## Open questions
 None.
+
+## Delivery evidence
+- Red: `test(red)` commits; amendments AMEND-023-1 and AMEND-023-2.
+- Full suite green (owner, `devbooster run test`) at `82e7de1`; pending for the two review fixes made after it.
+- `--dry-run` in `--global` and `--project`: exit 0, no file written.
+- Security review: nothing high or medium; two low fixed. Accepted as is, pending owner acceptance: `.last` holds the intermediate state when two packs have rules; a changed `CODEX_HOME` makes `update` warn and fail until the old Codex rules are uninstalled.

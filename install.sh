@@ -177,8 +177,8 @@ scan_custom
 WORK="$(mktemp -d)"; RK_TMP=""; REC_PENDING=0; REC_OPEN=""
 on_exit() { # a run that dies midway records its rules and finished packs (023 RF-6)
   local rc=$?
-  if [ "$REC_PENDING" -eq 1 ]; then
-    REC_PENDING=0
+  if [ "$REC_PENDING" -eq 1 ] && [ "$REC_KIND" = global ]; then   # a project stays outdated until a run finishes
+    REC_PENDING=0; LANE=""
     # the unfinished pack keeps only its rules lines, so an update never treats it as installed
     awk -F'\t' -v p="$REC_OPEN" '!(p != "" && (($1 == "pair" && $2 == p) || ($1 == "copy" && $3 == p)))' "$REC_NEW" > "$WORK/record.done" &&
       REC_NEW="$WORK/record.done" && rec_write || true
@@ -388,7 +388,7 @@ real_file() { # path -> the file a chain of symbolic links points to (twin of in
 
 backup_rules() { # instruction file: .rigorkit.bak keeps the first content, later changes go to .last (023 RF-3, RF-4)
   local b="$1.rigorkit.bak" t
-  if [ -f "$b" ] && [ ! -L "$b" ]; then b="$b.last"; fi
+  if [ -e "$b" ] || [ -L "$b" ]; then b="$b.last"; fi   # anything there, a link too, is kept
   t="$( umask 077; mktemp "$1.rigorkit.bak.XXXXXX" )" || return 1
   ( umask 077; cp -p "$1" "$t" ) && mv -f "$t" "$b" || { rm -f "$t"; return 1; }
   say "  backup $b"
