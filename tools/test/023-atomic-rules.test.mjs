@@ -58,7 +58,9 @@ describe('023-atomic-rules-write', () => {
   });
 
   test('RF-1.S1: update uses no guessable temporary name', () => {
-    assert.ok(!read(path.join(repo, 'lib/update.sh')).includes('.rigorkit-new.$$'));
+    const writer = read(path.join(repo, 'lib/update.sh')).match(/^replace_file\(\) \{[\s\S]*?^\}/m)[0];   // the instruction file writer
+    assert.match(writer, /mktemp/);
+    assert.ok(!writer.includes('$$'));
   });
 
   test('RF-2.F1: when the rename fails the file is unchanged, no temporary is left and the run fails', t => {
@@ -134,6 +136,20 @@ describe('023-atomic-rules-write', () => {
     assert.notEqual(o.status, 0, o.out);
     assert.ok(existsSync(RECORD(s.h.HOME)), 'the record was written');
     assert.match(read(RECORD(s.h.HOME)), /^rules\tcore\tclaude\t/m);
+  });
+
+  test('RF-6.E1: a failed second pack is not recorded, the finished first pack is', t => {
+    const s = setup(t);
+    put(path.join(s.clone, 'custom/packs/zed/rules.md'), 'Zed rule.\n');
+    put(path.join(s.clone, 'custom/packs/zed/skills/zed-a/SKILL.md'), '---\nname: zed-a\ndescription: x\n---\n');
+    put(s.file, '<!-- rigorkit:zed:start -->\n');   // start without end: the second pack dies after copying its skill
+    const o = run('bash', [path.join(s.clone, 'install.sh'), '--global', '--pack', 'core,zed', '--agent', 'claude'], { env: s.env, cwd: s.h.HOME });
+    assert.notEqual(o.status, 0, o.out);
+    assert.ok(existsSync(RECORD(s.h.HOME)), 'the record was written');
+    const record = read(RECORD(s.h.HOME));
+    assert.match(record, /^pair\tcore\tclaude$/m);
+    assert.match(record, /^rules\tcore\tclaude\t/m);
+    assert.doesNotMatch(record, /\tzed\t/);
   });
 
   test('RF-7.S1: update does not write a recorded file that is not the agent instruction file', { skip: SKIP }, t => {
