@@ -71,6 +71,6 @@ None.
 
 ## Delivery evidence
 - Red: `test(red)` commits; amendments AMEND-023-1 and AMEND-023-2.
-- Full suite green (owner, `devbooster run test`) at `82e7de1`; pending for the two review fixes made after it.
+- Full suite green (`devbooster run test`, exit 0) at `851770a`, run by the agent at the owner's request (2026-12-22).
 - `--dry-run` in `--global` and `--project`: exit 0, no file written.
 - Security review: nothing high or medium; two low fixed. Accepted as is, pending owner acceptance: `.last` holds the intermediate state when two packs have rules; a changed `CODEX_HOME` makes `update` warn and fail until the old Codex rules are uninstalled.
