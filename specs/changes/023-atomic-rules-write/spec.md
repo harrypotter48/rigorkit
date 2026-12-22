@@ -28,7 +28,7 @@ After an interrupted or repeated write, the instruction file holds either its ol
 - RF-4: WHEN `<file>.rigorkit.bak` exists and the file is about to change, THE SYSTEM SHALL keep it and save the current content as `<file>.rigorkit.bak.last`.
 - RF-5: THE SYSTEM SHALL apply RF-1 to RF-4 to install, rules removal and update.
 ### Failure and update checks (H1)
-- RF-6: IF a run fails after writing some files, THEN THE SYSTEM SHALL record the files already written.
+- RF-6: IF a run fails after writing some files, THEN THE SYSTEM SHALL record the rules already written and the packs that finished, and not the skills or agents of the unfinished pack.
 - RF-7: IF a `rules` record line names a file that is not that agent's instruction file, or a broken link, THEN `rigorkit update` SHALL write nothing there and report it.
 
 ## Non-functional requirements
@@ -47,6 +47,7 @@ Bash installer and POSIX sh CLI, no new dependency.
 | RF-4.S1 | security | original mode 600 | change | both backups 600 |
 | RF-5.H1 | happy | recorded global rules | update, then removal | same backup behaviour |
 | RF-6.F1 | failure | second file cannot be written | multi-agent install | first file recorded |
+| RF-6.E1 | edge | second pack fails | install of two packs | first pack recorded, second not installed in the record |
 | RF-7.S1 | security | record names another file | update | file byte-equal, reported |
 
 ## Out of scope
@@ -61,6 +62,7 @@ Shell startup backups (`tools/install-remote.sh`, `lib/startup.sh`), harness set
 1. One backup or two? → two: the original and `.last` (owner, 2026-12-22).
 2. Is an existing `.rigorkit.bak` the original? → yes, it is kept as such (owner).
 3. Shell startup backups? → a later story; the `backup()` copies differ on purpose (owner).
+4. Partial pack after a failure? → not recorded, only finished packs and written rules; keeps 010 RF-23.F1 (owner).
 
 ## Open questions
 None.

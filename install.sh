@@ -174,7 +174,20 @@ if [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ]; then
   if [ "$HARNESS" -eq 1 ]; then node "$ROOT/lib/harness-settings.mjs" apply --project "$BASE" --agents "$(harness_agents)" --dry-run >/dev/null || exit 1; fi
 fi
 scan_custom
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT   # temp files only here, always removed (Q10)
+WORK="$(mktemp -d)"; RK_TMP=""; REC_PENDING=0; REC_OPEN=""
+on_exit() { # a run that dies midway records its rules and finished packs (023 RF-6)
+  local rc=$?
+  if [ "$REC_PENDING" -eq 1 ]; then
+    REC_PENDING=0
+    # the unfinished pack keeps only its rules lines, so an update never treats it as installed
+    awk -F'\t' -v p="$REC_OPEN" '!(p != "" && (($1 == "pair" && $2 == p) || ($1 == "copy" && $3 == p)))' "$REC_NEW" > "$WORK/record.done" &&
+      REC_NEW="$WORK/record.done" && rec_write || true
+  fi
+  [ -z "$RK_TMP" ] || rm -f "$RK_TMP"
+  rm -rf "$WORK"
+  exit "$rc"
+}
+trap on_exit EXIT   # temp files only here, always removed (Q10)
 
 # --- global record (010 RF-18, RF-35, RF-36): what a global install wrote, for rigorkit update ------
 # Format and fingerprints are twins of lib/common.sh (tools/test/010-twins.test.mjs). Recorded only for the
@@ -373,12 +386,20 @@ real_file() { # path -> the file a chain of symbolic links points to (twin of in
   printf '%s\n' "$f"
 }
 
-backup() { # real-file -> <real-file>.rigorkit.bak with the original mode, never more readable (RF-62, INV-4)
-  # Twin of install-remote.sh backup(); keep both equal. mktemp: new 600 file, no planted link followed.
+backup_rules() { # instruction file: .rigorkit.bak keeps the first content, later changes go to .last (023 RF-3, RF-4)
   local b="$1.rigorkit.bak" t
+  if [ -f "$b" ] && [ ! -L "$b" ]; then b="$b.last"; fi
   t="$( umask 077; mktemp "$1.rigorkit.bak.XXXXXX" )" || return 1
   ( umask 077; cp -p "$1" "$t" ) && mv -f "$t" "$b" || { rm -f "$t"; return 1; }
   say "  backup $b"
+}
+
+replace_file() { # real-file content-file: a temporary file in the same folder with the original mode, renamed in
+  # so the file is always either its old or its new content; a new file gets the umask's mode (023 RF-1, RF-2)
+  RK_TMP="$( umask 077; mktemp "$1.rigorkit-new.XXXXXX" )" || return 1
+  if { if [ -f "$1" ]; then cp -p "$1" "$RK_TMP"; else chmod =rw "$RK_TMP"; fi; } 2>/dev/null &&
+     cat "$2" > "$RK_TMP" 2>/dev/null && mv -f "$RK_TMP" "$1" 2>/dev/null; then RK_TMP=""; return 0; fi
+  rm -f "$RK_TMP"; RK_TMP=""; return 1
 }
 
 render() { # rules-file -> stdout with every {{RIGORKIT}} replaced by $RENDER (no regex, no escapes)
@@ -401,8 +422,10 @@ apply_rules() { # dst new-content-file: shows the diff on --dry-run, keeps a .ri
     rm -f "$tmp"; return
   fi
   mkdir -p "$(dirname "$dst")"
-  if [ -f "$dst" ]; then backup "$(real_file "$dst")" || die "cannot back up $(real_file "$dst"); $dst left unchanged"; fi
-  cat "$tmp" > "$dst"; rm -f "$tmp"   # writes through a symbolic link
+  local r; r="$(real_file "$dst")"   # a symbolic link is kept: its target is what gets replaced
+  if [ -f "$r" ]; then backup_rules "$r" || die "cannot back up $r; $dst left unchanged"; fi
+  replace_file "$r" "$tmp" || die "cannot write $r; $dst left unchanged"
+  rm -f "$tmp"
   mark_installed_version
 }
 
@@ -530,9 +553,10 @@ fi
 [ "$DRY" -eq 1 ] && say "(dry run: nothing is written)"
 display heading "scope: $SCOPE ($BASE) · agents: $AGENTS"
 [ "$FORCE" -eq 0 ] && report_version_difference
+REC_PENDING=1
 for pack in $(echo "$PACKS" | tr ',' ' '); do
   P="$(pack_dir "$pack")"; [ -d "$P" ] || die "unknown pack: $pack (see --list)"
-  CUR_PACK="$pack"
+  CUR_PACK="$pack"; REC_OPEN="$pack"
   if [ "$RULES_ONLY" -eq 0 ]; then   # a rules-only entry is not a pair: updates must never copy skills for it
     for a in $(echo "$AGENTS" | tr ',' ' '); do rec_line pair "$pack" "$a"; done
   fi
@@ -571,8 +595,10 @@ for pack in $(echo "$PACKS" | tr ',' ' '); do
     fi
   fi
   if [ -d "$P/scripts" ] && [ "$SCOPE" = "global" ] && [ "$RULES_ONLY" -eq 0 ]; then say "  scripts run from $ROOT with rigorkit script <name>"; fi
+  REC_OPEN=""
 done
 
+REC_PENDING=0
 rec_write
 
 if [ "$HARNESS" -eq 1 ] || [ "$UNHARNESS" -eq 1 ]; then run_harness; fi

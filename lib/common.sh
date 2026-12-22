@@ -70,8 +70,15 @@ real_file() { # path -> the file a chain of symbolic links points to (twin of in
   done
   printf '%s\n' "$f"
 }
-backup() { # real-file -> <real-file>.rigorkit.bak with the original mode (twin of install.sh backup)
+backup() { # real-file -> <real-file>.rigorkit.bak with the original mode (twin of install-remote.sh backup)
   local b="$1.rigorkit.bak" t
+  t="$( umask 077; mktemp "$1.rigorkit.bak.XXXXXX" )" || return 1
+  ( umask 077; cp -p "$1" "$t" ) && mv -f "$t" "$b" || { rm -f "$t"; return 1; }
+  say_safe "  backup $b"
+}
+backup_rules() { # instruction file: .rigorkit.bak keeps the first content, later changes go to .last (023 RF-3, RF-4)
+  local b="$1.rigorkit.bak" t
+  if [ -f "$b" ] && [ ! -L "$b" ]; then b="$b.last"; fi
   t="$( umask 077; mktemp "$1.rigorkit.bak.XXXXXX" )" || return 1
   ( umask 077; cp -p "$1" "$t" ) && mv -f "$t" "$b" || { rm -f "$t"; return 1; }
   say_safe "  backup $b"

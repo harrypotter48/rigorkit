@@ -49,7 +49,8 @@ Writes:
                                                   agents (OpenCode global: ~/.config/opencode/agents)
   <scope>/.rigorkit-version                       installed version
   ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.config/opencode/AGENTS.md
-                                                  global rules, between rigorkit markers,
-                                                  with a <file>.rigorkit.bak backup
+                                                  global rules, between rigorkit markers;
+                                                  <file>.rigorkit.bak keeps the first content and
+                                                  <file>.rigorkit.bak.last the one before the last change
   ~/.local/state/rigorkit/global                  with --global: what was installed and its lane, for rigorkit update
   <scope> is the project folder, or your home folder with --global.

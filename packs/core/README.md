@@ -39,7 +39,7 @@ Rules: Claude ~/.claude/CLAUDE.md; Codex ~/.codex/AGENTS.md (or $CODEX_HOME/AGEN
 
 Scripts are not copied: the rules call them with `'<clone>/bin/rigorkit' script <name>`, custom scripts in ~/.rigorkit/custom/scripts first. Scripts already in ~/.local/share/rigorkit/scripts/ from 0.1.0 are left as they are.
 
-Only the block between `<!-- rigorkit:core:start -->` and `<!-- rigorkit:core:end -->` is replaced, or appended when absent; reinstall never duplicates it. Outside content stays intact. Existing files get `<file>.rigorkit.bak` (same mode as the original) before change; --dry-run shows diff without writes.
+Only the block between `<!-- rigorkit:core:start -->` and `<!-- rigorkit:core:end -->` is replaced, or appended when absent; reinstall never duplicates it. Outside content stays intact. Before the first change an existing file is saved as `<file>.rigorkit.bak`, which is never replaced; later changes save the previous content as `<file>.rigorkit.bak.last` (both with the original mode). The file is replaced by rename, so an interrupted write leaves it whole; --dry-run shows diff without writes.
 Remove only rule blocks, with backups: `./install.sh --uninstall-rules --agent claude,codex,opencode`. Compare real-feature usage before/after using Claude Code /cost or OpenCode session usage.
 
 ## Opt-in harness for Claude Code, Codex and OpenCode

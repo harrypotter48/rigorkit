@@ -83,7 +83,7 @@ lock() { # one update at a time (RF-32): a folder with the owner's pid; a dead o
 }
 owns_lock() { [ "$(cat "$STATE/update.lock/pid" 2>/dev/null)" = "$$" ]; }
 unlock() { if [ "$LOCKED" -eq 1 ] && owns_lock; then rm -rf "$STATE/update.lock"; fi; return 0; }
-cleanup() { [ -n "$STAGE" ] && rm -rf "$STAGE"; [ -n "$DRYTMP" ] && rm -rf "$DRYTMP"; unlock; }
+cleanup() { [ -n "${RK_TMP-}" ] && rm -f "$RK_TMP"; [ -n "$STAGE" ] && rm -rf "$STAGE"; [ -n "$DRYTMP" ] && rm -rf "$DRYTMP"; unlock; }
 
 local_changes() { # porcelain paths except execute-bit-only changes of official helper scripts
   local line p
@@ -245,11 +245,13 @@ write_copy() { # kind staged real -> status; the old entry is renamed aside firs
   return 0
 }
 replace_file() { # real-file content-file: a temporary file in the same folder with the original mode, renamed in
-  local t="$1.rigorkit-new.$$"
-  if [ -f "$1" ]; then cp -p "$1" "$t" 2>/dev/null || return 1; fi
-  if cat "$2" > "$t" 2>/dev/null && mv -f "$t" "$1" 2>/dev/null; then return 0; fi
-  rm -f "$t"; return 1
+  # so the file is always either its old or its new content; a new file gets the umask's mode (023 RF-1, RF-2)
+  RK_TMP="$( umask 077; mktemp "$1.rigorkit-new.XXXXXX" )" || return 1
+  if { if [ -f "$1" ]; then cp -p "$1" "$RK_TMP"; else chmod =rw "$RK_TMP"; fi; } 2>/dev/null &&
+     cat "$2" > "$RK_TMP" 2>/dev/null && mv -f "$RK_TMP" "$1" 2>/dev/null; then RK_TMP=""; return 0; fi
+  rm -f "$RK_TMP"; RK_TMP=""; return 1
 }
+
 apply_edits() { # EDITS lines: fp <path> <fp> <declined> | add <copy line fields...> | rules <file> <pack> <fp>
   [ -s "$EDITS" ] || return 0
   local t
@@ -397,6 +399,10 @@ scope_refresh() {
   local file pack agent stagedfile old new tmp s e
   while IFS="$TAB" read -r pack agent file <&3; do
     managed_pair "$pack" "$agent" || continue
+    if [ "$file" != "$(rules_file "$HOME" "${CODEX_HOME:-$HOME/.codex}" "$agent")" ]; then   # 023 RF-7
+      display_safe warning "$file is not the $agent instructions file; skipped"; FAILED=1; continue
+    fi
+    if [ -L "$file" ] && [ ! -e "$file" ]; then display_safe warning "$file is a broken symbolic link; skipped"; FAILED=1; continue; fi
     stagedfile="$(rules_file "$stage/h" "$stage/h/.codex-home" "$agent")"
     new="$stage/new.block"; block_of "$pack" "$stagedfile" > "$new" || continue
     s="<!-- rigorkit:$pack:start -->"; e="<!-- rigorkit:$pack:end -->"
@@ -416,7 +422,7 @@ scope_refresh() {
       else
         { if [ -s "$r" ]; then cat "$r"; echo; fi; echo "$s"; cat "$new"; echo "$e"; } > "$tmp"
       fi
-      if { [ ! -f "$r" ] || backup "$r"; } && mkdir -p "$(dirname "$r")" && replace_file "$r" "$tmp"; then
+      if { [ ! -f "$r" ] || backup_rules "$r"; } && mkdir -p "$(dirname "$r")" && replace_file "$r" "$tmp"; then
         printf 'rules\t%s\t%s\t%s\n' "$file" "$pack" "$(fp_text < "$new")" >> "$EDITS"
       else err "cannot rewrite $file"; FAILED=1; fi
     fi

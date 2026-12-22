@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.3
+Global rules: unchanged
+New packs: none
+
+- Global rules are written to a temporary file and renamed over the instruction file, so an interrupted write never leaves it empty or partial.
+- `<file>.rigorkit.bak` is never replaced; later changes save the previous content in `<file>.rigorkit.bak.last`.
+- A run that fails midway records the rules it wrote and the packs it finished, and `rigorkit update` rewrites rules only in the agent's own instruction file.
+
 ## 0.12.2
 Global rules: unchanged
 New packs: none

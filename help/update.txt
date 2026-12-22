@@ -39,8 +39,9 @@ Writes:
   registered projects                             station and agent copies, .rigorkit-version and the
                                                   backlog.md rename; never committed or staged
   ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.config/opencode/AGENTS.md
-                                                  global rules, between rigorkit markers,
-                                                  with a <file>.rigorkit.bak backup
+                                                  global rules, between rigorkit markers;
+                                                  <file>.rigorkit.bak keeps the first content and
+                                                  <file>.rigorkit.bak.last the one before the last change
   ~/.claude, ~/.agents, ~/.codex, ~/.cursor, ~/.config/opencode
                                                   global stations and agents
   ~/.local/share/rigorkit/scripts                 old scripts it removes
