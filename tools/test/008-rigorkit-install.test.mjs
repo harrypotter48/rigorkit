@@ -150,7 +150,8 @@ test('RF-62.S1: the backup of a 600 rules file is 600, also when an older backup
   writeFileSync(s.claude(), readFileSync(s.claude(), 'utf8') + 'more\n'); chmodSync(s.claude(), 0o600);
   writeFileSync(path.join(s.clone, 'packs/core/rules.md'), readFileSync(path.join(s.clone, 'packs/core/rules.md'), 'utf8') + 'Changed rule.\n');
   assert.equal(s.rk(['--pack', 'core', '--agent', 'claude', '--global', '--force']).status, 0);
-  assert.equal(mode(s.claude() + '.rigorkit.bak'), '600');
+  assert.ok(existsSync(s.claude() + '.rigorkit.bak.last'), '.last was written');
+  assert.equal(mode(s.claude() + '.rigorkit.bak.last'), '600');   // 023 RF-4: the first backup is kept as it is
 });
 
 test('RF-46.H1: install.sh and rigorkit install from a development clone give the same result', t => {
