@@ -26,6 +26,7 @@ function check(t, { findings = [], err = '', status = 0, args = [] }) {
   execFileSync('git', ['init', '-q'], { cwd: project });
   mkdirSync(path.join(project, '.devbooster'));
   writeFileSync(path.join(project, '.devbooster/config.yaml'), 'schema: 1\n');
+  execFileSync('git', ['add', '-A'], { cwd: project });
   const bin = temp(t);
   writeFileSync(path.join(bin, 'report'), JSON.stringify({ schema: 1, findings, summary: {} }));
   writeFileSync(path.join(bin, 'err'), err);
