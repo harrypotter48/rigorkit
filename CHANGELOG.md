@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0
+Global rules: unchanged
+New packs: none
+
+- `harness-hook pretool` also refuses suffixed package scripts (`test:*`, `build:*`, `lint:*`, `typecheck:*`), `next build`, `playwright test`, `tsx --test` and recursive `pnpm` runs.
+- `harness-hook stop` blocks a final answer that asks you to run a test or build command in a shell block.
+
 ## 0.12.3
 Global rules: unchanged
 New packs: none
