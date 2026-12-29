@@ -48,4 +48,4 @@ The intended public address is https://harrypotter48.github.io/rigorkit/. A loca
 
 Build/tests/validation must succeed before the checked site/dist artifact is uploaded. Only the deployment job has Pages/OIDC write authority. Failed checks do not run deploy; a failed provider attempt is not reported as successful publication. Verify the previous public version after a safe failed attempt before crediting that manual scenario. Never delete the current site to force a test.
 
-Do not push, merge or change repository settings on the user's behalf without explicit authorization. The implementation agent does not run install/build/tests/deploy commands.
+Do not push, merge or change repository settings on the user's behalf without explicit authorization. The implementation agent runs test, build and check only under the hard harness; install and deploy need an explicit request.

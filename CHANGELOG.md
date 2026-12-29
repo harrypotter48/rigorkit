@@ -1,10 +1,11 @@
 # Changelog
 
 ## 0.13.0
-Global rules: unchanged
+Global rules: changed
 New packs: none
 
 - `harness-hook pretool` also refuses suffixed package scripts (`test:*`, `build:*`, `lint:*`, `typecheck:*`), `next build`, `playwright test`, `tsx --test` and recursive `pnpm` runs.
+- With the Claude Code or Codex harness the agent runs test, build, lint and typecheck through `devbooster run <task>` without asking; without it, it gives you the commands and reports them pending.
 - `harness-hook stop` blocks a final answer that asks you to run a test or build command in a shell block.
 
 ## 0.12.3

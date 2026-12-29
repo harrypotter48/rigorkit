@@ -23,4 +23,4 @@ Keep @legacy keyword; rest follows project structure language (specs/templates/s
 4. Used again => remove tag.
 5. Dead but bad timing => update date/reason.
 Deletion is a change: propose, await approval, never autonomously delete.
-Facts file:line; no invention/flattery. Test/build/lint/typecheck via `devbooster run <task>` if declared; browser/Docker/e2e/install/migrations/seeds/deploy need request. Unavailable=pending; stricter rules win. No commit chains/push/merge. Stop for approval; chat=user, verdict=structure.
+Facts file:line; no invention/flattery. `devbooster run <task>`: rigorkit hooks→unasked, else owner; browser/Docker/e2e/install/migrations/seeds/deploy need request. Unavailable=pending; stricter rules win. No commit chains/push/merge. Stop for approval; chat=user, verdict=structure.
