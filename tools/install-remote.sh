@@ -46,7 +46,7 @@ resolve_link() { # path -> final target of its chain of symbolic links (status 1
 }
 
 backup() { # real-file -> <real-file>.rigorkit.bak with the original mode, never more readable meanwhile
-  # Twin of install.sh backup(); keep both equal. mktemp creates a new 600 file, so a link planted
+  # Twin of lib/common.sh backup(); keep both equal. mktemp creates a new 600 file, so a link planted
   # at a predictable name is never followed.
   bk_t=$( umask 077 && mktemp "$1.rigorkit.bak.XXXXXX" 2>/dev/null ) || return 1
   if ( umask 077 && cp -p "$1" "$bk_t" ) 2>/dev/null && mv -f "$bk_t" "$1.rigorkit.bak" 2>/dev/null; then

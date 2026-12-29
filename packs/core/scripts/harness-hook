@@ -220,13 +220,13 @@ function judgeGit(words) {
 const PM_VALUES = ['--filter', '-F', '--dir', '-C', '--cwd', '-w', '--workspace', '--prefix', '--workspaces-root', '-r'];
 function judgeTool(head, words, afterPipe) {
   const rest = words.slice(1);
+  if (head === 'playwright' && rest[0] === 'test') return REFUSALS.test;   // e2e: never redirected to `devbooster run test`
+  if (head === 'tsx' && rest.includes('--test')) return viaTask(REFUSALS.test, 'test');
   if (RUNNERS.includes(head)) return viaTask(REFUSALS.test, 'test');
   if (head === 'tsc' || head === 'eslint') return viaTask(REFUSALS.build, head === 'tsc' ? 'typecheck' : 'lint');
   if (SCRIPT_RUNNERS.has(head)) {
-    const tool = rest.find((w) => !w.startsWith('-'));
-    if (RUNNERS.includes(tool)) return viaTask(REFUSALS.test, 'test');
-    if (tool === 'tsc' || tool === 'eslint') return viaTask(REFUSALS.build, tool === 'tsc' ? 'typecheck' : 'lint');
-    return null;
+    const at = rest.findIndex((w) => !w.startsWith('-'));
+    return at === -1 ? null : judgeTool(rest[at], rest.slice(at), afterPipe);
   }
   if (head === 'node' && rest.includes('--test')) return viaTask(REFUSALS.test, 'test');
   if (head === 'deno' && rest[0] === 'test') return viaTask(REFUSALS.test, 'test');
@@ -237,16 +237,18 @@ function judgeTool(head, words, afterPipe) {
     // skip the options of the package manager and their values, then `workspace <name>`, `run`, `exec` and `dlx`
     let args = [];
     for (let i = 0; i < rest.length; i += 1) {
-      if (rest[i].startsWith('-')) { if (PM_VALUES.includes(rest[i])) i += 1; continue; }
+      // for pnpm, -r (recursive) and -w (workspace root) take no value
+      if (rest[i].startsWith('-')) { if (PM_VALUES.includes(rest[i]) && !(head === 'pnpm' && (rest[i] === '-r' || rest[i] === '-w'))) i += 1; continue; }
       args.push(rest[i]);
     }
     if (args[0] === 'workspace') args = args.slice(2);
     if (args[0] === 'run' || args[0] === 'run-script' || args[0] === 'exec' || args[0] === 'dlx') args = args.slice(1);
     if (args[0] === 'test' || args[0] === 't' || RUNNERS.includes(args[0])) return viaTask(REFUSALS.test, 'test');
     if (['build', 'lint', 'typecheck'].includes(args[0])) return viaTask(REFUSALS.build, args[0]);
-    if (args[0] === 'tsc') return viaTask(REFUSALS.build, 'typecheck');
-    if (args[0] === 'eslint') return viaTask(REFUSALS.build, 'lint');
-    return null;
+    // `test:backend` is not the `test` task of DevBooster, so it is never redirected to `devbooster run`
+    const suffixed = /^(test|build|lint|typecheck):/.exec(args[0] ?? '');
+    if (suffixed) return suffixed[1] === 'test' ? REFUSALS.test : REFUSALS.build;
+    return args.length > 0 ? judgeTool(args[0], args, afterPipe) : null;
   }
   if (head === 'rg' && !afterPipe) return REFUSALS.search;
   if (['grep', 'egrep', 'fgrep'].includes(head) && !afterPipe) {
@@ -291,6 +293,22 @@ function pretool() {
 }
 
 // ------------------------------------------------------------------- stop -----------------------------------------
+// A test or build command the final answer asks the owner to run (a fenced shell block). Owner-only commands (git),
+// searches and e2e are left alone.
+function dictated(message) {
+  if (typeof message !== 'string') return null;
+  for (const [, lang, body] of message.matchAll(/^[ \t]*```([^\n`]*)\n([\s\S]*?)^[ \t]*```/gm)) {
+    if (!['', 'bash', 'sh', 'shell', 'zsh', 'console'].includes(lang.trim().toLowerCase())) continue;
+    for (const command of parseShell(body).commands) {
+      const verdict = judge(command);
+      const text = typeof verdict === 'string' ? verdict : verdict?.text;
+      const line = command.words.join(' ');
+      if ((text === REFUSALS.test || text === REFUSALS.build) && !/e2e|playwright|cypress/i.test(line)) return line;
+    }
+  }
+  return null;
+}
+
 const MAX_RETRIES = 3;
 
 function counterFile(sessionId) {
@@ -371,6 +389,9 @@ function stop() {
       if (/^\s*- \[[xX]\]/m.test(tasks) && !specApproved(spec)) reasons.push(`${oneLine(id)}: tasks are marked done but the spec is not approved`);
     }
   }
+
+  const asked = dictated(input.last_assistant_message);
+  if (asked) reasons.push(`you asked the owner to run \`${oneLine(asked)}\`: run it yourself through 'devbooster run <task>' or 'rigorkit script test-summary|first-error', and report the result.`);
 
   // RF-8: three retries, counted per session.
   let file = null;

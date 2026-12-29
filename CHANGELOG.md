@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.13.0
+Global rules: changed
+New packs: none
+
+- `harness-hook pretool` also refuses suffixed package scripts (`test:*`, `build:*`, `lint:*`, `typecheck:*`), `next build`, `playwright test`, `tsx --test` and recursive `pnpm` runs.
+- With the Claude Code or Codex harness the agent runs test, build, lint and typecheck through `devbooster run <task>` without asking; without it, it gives you the commands and reports them pending.
+- `rules-check` without a base lists at most 50 findings (blockers first) and counts the rest by rule; engine error lines are cut at 300 characters.
+- `code-context` says when `rg` is missing.
+- `harness-hook stop` blocks a final answer that asks you to run a test or build command in a shell block.
+
+## 0.12.3
+Global rules: unchanged
+New packs: none
+
+- Global rules are written to a temporary file and renamed over the instruction file, so an interrupted write never leaves it empty or partial.
+- `<file>.rigorkit.bak` is never replaced; later changes save the previous content in `<file>.rigorkit.bak.last`.
+- A run that fails midway records the rules it wrote and the packs it finished, and `rigorkit update` rewrites rules only in the agent's own instruction file.
+
 ## 0.12.2
 Global rules: unchanged
 New packs: none

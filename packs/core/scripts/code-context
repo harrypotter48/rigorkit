@@ -43,6 +43,11 @@ group_matches() {
   [[ -z $previous ]] || printf '\n'
 }
 
+command -v rg >/dev/null 2>&1 || {
+  printf 'code-context: ripgrep (rg) is not installed (a shell alias does not count); install it or search with your editor tools\n' >&2
+  exit 2
+}
+
 rg --no-config --color never --sort path --no-heading --null --with-filename \
   --line-number --fixed-strings --word-regexp -e "$2" -- "$path" </dev/null |
   group_matches

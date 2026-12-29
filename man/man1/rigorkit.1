@@ -75,8 +75,9 @@ Writes:
                                                   agents (OpenCode global: ~/.config/opencode/agents)
   <scope>/.rigorkit\-version                       installed version
   ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.config/opencode/AGENTS.md
-                                                  global rules, between rigorkit markers,
-                                                  with a <file>.rigorkit.bak backup
+                                                  global rules, between rigorkit markers;
+                                                  <file>.rigorkit.bak keeps the first content and
+                                                  <file>.rigorkit.bak.last the one before the last change
   ~/.local/state/rigorkit/global                  with \-\-global: what was installed and its lane, for rigorkit update
   <scope> is the project folder, or your home folder with \-\-global.
 .fi
@@ -123,8 +124,9 @@ Writes:
   registered projects                             station and agent copies, .rigorkit\-version and the
                                                   backlog.md rename; never committed or staged
   ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.config/opencode/AGENTS.md
-                                                  global rules, between rigorkit markers,
-                                                  with a <file>.rigorkit.bak backup
+                                                  global rules, between rigorkit markers;
+                                                  <file>.rigorkit.bak keeps the first content and
+                                                  <file>.rigorkit.bak.last the one before the last change
   ~/.claude, ~/.agents, ~/.codex, ~/.cursor, ~/.config/opencode
                                                   global stations and agents
   ~/.local/share/rigorkit/scripts                 old scripts it removes

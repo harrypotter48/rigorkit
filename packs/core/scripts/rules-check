@@ -56,7 +56,7 @@ status=$?
 
 # RF-6: anything but 0 or 1 is a tool error; its first line only, escaped (INV-5).
 if [[ $status -ne 0 && $status -ne 1 ]]; then
-  line=$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=s.split(/\r?\n/).find(x=>x.trim()!=="")||"";process.stdout.write(l.replace(/[\u0000-\u001f\u007f]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0")))})' <"$err")
+  line=$(node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=s.split(/\r?\n/).find(x=>x.trim()!=="")||"";process.stdout.write(l.slice(0,300).replace(/[\u0000-\u001f\u007f]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0")))})' <"$err")
   [[ -n $line ]] || line="rule engine ended with status $status"
   stop "$line"
 fi
@@ -69,15 +69,21 @@ let report;
 try { report = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); } catch { process.exit(3); }
 if (!report || !Array.isArray(report.findings)) process.exit(3);
 const count = { blocker: 0, warn: 0, info: 0 };
+// An audit (no base) can list the whole debt of a folder: show 50, blockers first, and count the rest by rule.
+const cap = process.argv[2] === "" ? 50 : Infinity;
+const rank = { blocker: 0, warn: 1, info: 2 };
 const lines = [];
-for (const f of report.findings) {
+const omitted = new Map();
+for (const f of report.findings.slice().sort((a, b) => cap === Infinity ? 0 : (rank[a?.severity] ?? 3) - (rank[b?.severity] ?? 3))) {
   if (!f || typeof f.rule !== "string" || typeof f.file !== "string" || typeof f.message !== "string" || !Number.isInteger(f.line) || !Object.hasOwn(count, f.severity)) process.exit(3);
   count[f.severity] += 1;
+  if (lines.length >= cap) { const key = `${esc(f.severity)} ${esc(f.rule)}`; omitted.set(key, (omitted.get(key) ?? 0) + 1); continue; }
   const flag = f.introduced === true ? " introduced" : f.introduced === false ? " pre-existing" : "";
   lines.push(`${esc(f.severity)} ${esc(f.rule)} ${esc(f.file)}:${esc(f.line)} ${esc(f.message)}${flag}`);
 }
+for (const [key, n] of omitted) lines.push(`Not listed: ${key} x${n}`);
 process.stdout.write(lines.map((l) => l + "\n").join("") + `Summary: ${count.blocker} blocker, ${count.warn} warn, ${count.info} info\n`);
-' "$out"
+' "$out" "$base"
 formatted=$?
 [[ $formatted -eq 0 ]] || stop 'rule engine output was not valid'
 # The caller passes the exit status on to the reviewer (an exit 1 with no listed blocker is never clean).
