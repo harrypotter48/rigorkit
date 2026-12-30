@@ -164,7 +164,7 @@ test('027: RF-5.H1 an installed release records its tag and commit', (t) => {
   const s = setup(t);
   const commit = s.publish('v2.1.0');
   assert.equal(s.exec().status, 0);
-  assert.match(read(path.join(s.base, 'tags')), new RegExp(`^v1\\.1\\.0 ${commit}$`, 'm'));
+  assert.match(read(path.join(s.base, 'tags')), new RegExp(`^v2\\.1\\.0 ${commit}$`, 'm'));
 });
 
 test('027: RF-5.E1 the same tag on the same commit passes without a warning', (t) => {
@@ -194,7 +194,7 @@ test('027: RF-5.S1 a missing tag record is rebuilt from the next run', (t) => {
   rmSync(path.join(s.base, 'tags'));
   const r = s.exec();
   assert.equal(r.status, 0, r.out);
-  assert.match(read(path.join(s.base, 'tags')), new RegExp(`^v1\\.1\\.0 ${commit}$`, 'm'));
+  assert.match(read(path.join(s.base, 'tags')), new RegExp(`^v2\\.1\\.0 ${commit}$`, 'm'));
 });
 
 // ---- RF-6 note of a newer major (written by the script; update and doctor print it, see the wiring tests) --------
