@@ -530,3 +530,15 @@ describe('015-comprobadores-en-devbooster: the guards of clean-checkers', { skip
     assert.deepEqual(b.left(), COPIES);
   });
 });
+
+describe('015-comprobadores-en-devbooster: clean-checkers needs a confirmation, not a zero status', { skip: NEED_PTY }, () => {
+  it('RF-19.F1: a verify script of the user that only exits 0 does not count', t => {
+    const b = box(t, { devbooster: false });
+    put(path.join(b.h.HOME, '.rigorkit/custom/scripts/verify'), '#!/bin/sh\nexit 0\n', 0o755);
+    const r = b.plain();
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, NOTHING_REMOVED);
+    assert.doesNotMatch(r.out, /no terminal/);
+    assert.deepEqual(b.left(), COPIES);
+  });
+});
