@@ -167,36 +167,36 @@ function bare(words) {
   return w;
 }
 
-function judge(command, depth = 0) {
+// `steer` is off inside a rigorkit tool: its command may test, build or search, but the git rules still apply.
+function judge(command, depth = 0, steer = true) {
   const words = bare(command.words);
   if (words.length === 0) return null;
   const head = path.basename(words[0]);
   if (head === 'rigorkit' && words[1] === 'script') {
-    // RF-18: the inner command of a rigorkit tool is not steered, but the git rules still apply to it
-    const inner = bare(words.slice(3));
-    return inner.length > 0 && path.basename(inner[0]) === 'git' ? judgeGit(inner) : null;
+    // RF-18: the inner command of a rigorkit tool, however it is wrapped, is not steered but keeps the git rules
+    return words.length > 3 ? judge({ words: words.slice(3), afterPipe: false }, depth, false) : null;
   }
   if (depth < 3 && (head === 'sh' || head === 'bash' || head === 'zsh')) {
     const at = words.findIndex((w, i) => i > 0 && /^-[A-Za-z]*c[A-Za-z]*$/.test(w));
-    if (at !== -1 && words[at + 1] !== undefined) return judgeAll(parseShell(words[at + 1]).commands, depth + 1);
+    if (at !== -1 && words[at + 1] !== undefined) return judgeAll(parseShell(words[at + 1]).commands, depth + 1, steer);
   }
-  if (depth < 3 && head === 'eval') return judgeAll(parseShell(words.slice(1).join(' ')).commands, depth + 1);
+  if (depth < 3 && head === 'eval') return judgeAll(parseShell(words.slice(1).join(' ')).commands, depth + 1, steer);
   if (depth < 3 && head === 'xargs') {
     // `xargs git push`: the command that follows the options of xargs
     const inner = bare(words);
-    return inner === words ? null : judge({ words: inner, afterPipe: false }, depth + 1);
+    return inner === words ? null : judge({ words: inner, afterPipe: false }, depth + 1, steer);
   }
   if (depth < 3 && head === 'find') {
     const at = words.findIndex((w) => w === '-exec' || w === '-execdir' || w === '-ok' || w === '-okdir');
     if (at !== -1) {
       const end = words.findIndex((w, i) => i > at && (w === ';' || w === '+' || w === '\\;'));
-      return judge({ words: words.slice(at + 1, end === -1 ? words.length : end), afterPipe: false }, depth + 1);
+      return judge({ words: words.slice(at + 1, end === -1 ? words.length : end), afterPipe: false }, depth + 1, steer);
     }
   }
   if (head === 'git') return judgeGit(words);
-  return judgeTool(head, words, command.afterPipe);
+  return steer ? judgeTool(head, words, command.afterPipe) : null;
 }
-const judgeAll = (commands, depth = 0) => { for (const command of commands) { const verdict = judge(command, depth); if (verdict) return verdict; } return null; };
+const judgeAll = (commands, depth = 0, steer = true) => { for (const command of commands) { const verdict = judge(command, depth, steer); if (verdict) return verdict; } return null; };
 
 function judgeGit(words) {
   let i = 1;
@@ -335,15 +335,21 @@ function activeChanges(cwd) {
   return readdirSync(dir).filter((name) => { try { return statSync(path.join(dir, name)).isDirectory(); } catch { return false; } }).sort();
 }
 
-// The header blockquote (or a `Status:` / `Estado:` line) in the first lines of a spec says where it stands, in English or Spanish.
-// Not approved means: no header, or one that says draft, proposed, clarifying or their Spanish forms. Any later state
-// (approved, implemented, validated, delivered...) is past approval.
+// The `Status:` / `Estado:` value in the header of a spec says where it stands, in English or Spanish. It counts when it
+// records an approval anywhere or starts with a later state; a negation, a draft, an unfilled "draft | approved" or an
+// unknown state does not.
+const APPROVAL = /\b(approved|aprobad[oa]|accepted|aceptad[oa]|authori[sz]ed|autorizad[oa])\b/i;
+const LATER_STATE = /^\W*(in (verification|construction|implementation|build)|en (verificaci[oó]n|construcci[oó]n|implementaci[oó]n)|building|implement|validat|validad|deliver|entregad|complet|done\b|hech[oa]\b|closed|cerrad|archiv|terminad|finalizad|shipped|frozen|current|vigente|released|publicad)/i;
+const NEGATED = /\b(not|never|no|sin)\b[^,;.()]{0,20}\b(approv|aprob|accept|acept|authori|autori)|\byet to be approved|\bunapproved|(approved|aprobad[oa])\s*:\s*no\b|\b(pending|awaiting)\s+approval|pendiente de aprobaci[oó]n/i;
 function specApproved(spec) {
-  const head = spec.split('\n').slice(0, 8).map((l) => l.trim()).filter((l) => l.startsWith('>') || /^(Status|Estado)\s*:/i.test(l));
-  if (head.length === 0) return false;
-  const text = head.join(' ');
-  if (/\b(approved|aprobad[oa])\b/i.test(text)) return !/(status|estado)\s*:\s*(draft|borrador)\b/i.test(text);
-  return !/(status|estado)\s*:\s*(draft|borrador|proposed|propuest[oa]|clarif\w*|pending approval|pendiente)/i.test(text) && /(status|estado)\s*:/i.test(text);
+  for (const line of spec.split('\n').slice(0, 8).map((l) => l.replace(/\*\*/g, '').trim())) {
+    if (!line.startsWith('>') && !/^(Status|Estado)\s*:/i.test(line)) continue;
+    const status = /\b(?:status|estado)\s*:\s*([^·]*)/i.exec(line);
+    if (!status) continue;
+    const value = status[1].trim();
+    return !/^(draft|borrador)\b/i.test(value) && !value.includes('|') && !NEGATED.test(value) && (APPROVAL.test(value) || LATER_STATE.test(value));
+  }
+  return false;
 }
 
 function stop() {

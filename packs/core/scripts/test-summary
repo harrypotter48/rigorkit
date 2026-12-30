@@ -8,10 +8,19 @@ log="${TMPDIR:-/tmp}/rigorkit-test-summary.log"
 "$@" >"$log" 2>&1
 code=$?
 
-# Failure and summary lines across common runners (Jest, Vitest, Mocha, pytest, go test, cargo).
-grep -E -i '(✕|✗|×|FAIL|failed|failing|error:|AssertionError|expected|panic:|^--- FAIL|Tests?:|Test Suites:|passed|passing|^ok |^test result:)' "$log" \
-  | sed -E 's/\x1b\[[0-9;]*m//g' | awk '!seen[$0]++' | head -40
+# Failure and summary lines across common runners (Jest, Vitest, Mocha, node --test, pytest, go test, cargo): the
+# failing name, what was expected and received, and where. Values repeat between failures, so they are never
+# deduplicated; a stack frame is kept only when it is the first one after a failure, not after every console.log.
+# The C locale keeps a stray byte from emptying the output.
+LC_ALL=C sed -E 's/\x1b\[[0-9;]*m//g' "$log" \
+  | LC_ALL=C grep -a -E -i '(✕|✗|✖|×|●|FAIL|failed|failing|error:|AssertionError|expected|^ +(received|actual)[^:]*:|panic:|^--- FAIL|Tests?:|Test Suites:|passed|passing|^ok |^test result:|^[^ ]+\.py:[0-9]+:|^ +(at |❯ ).*:[0-9]+:[0-9]+)' \
+  | LC_ALL=C grep -a -v -E '^ +(at |❯ ).*(node_modules|node:)' \
+  | LC_ALL=C awk '
+      /^ +(at |❯ )/ { if (failed) print; failed = 0; next }
+      /^ *(✕|✗|✖|×|●|FAIL) |AssertionError/ && !/● Console/ { failed = 1 }
+      /^ +([Ee]xpected|[Rr]eceived|[Aa]ctual)[^:]*:/ { failed = 1; print; next }
+      !seen[$0]++' | head -60
 echo "--- last lines"
-sed -E 's/\x1b\[[0-9;]*m//g' "$log" | grep -v '^[[:space:]]*$' | tail -5
+LC_ALL=C sed -E 's/\x1b\[[0-9;]*m//g' "$log" | LC_ALL=C grep -a -v '^[[:space:]]*$' | tail -5
 echo "--- exit $code · full log: $log ($(wc -l <"$log" | tr -d ' ') lines)"
 exit "$code"

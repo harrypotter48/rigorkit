@@ -47,13 +47,35 @@ function testPatterns(root, constitution, frozenContent) {
   });
 }
 
+// A later test(red) may add tests; replacing or deleting frozen lines needs an amendment.
+function onlyAdds(root, commit, match) {
+  return paths(git(root, ['diff-tree', '--root', '-m', '-r', '--no-commit-id', '--no-renames', '--ignore-space-at-eol', '--numstat', '-z', commit]))
+    .every(entry => { const [, deleted, ...name] = entry.split('\t'); return !match(name.join('\t')) || deleted === '0'; });
+}
+// An amendment counts when what it cites is written under specs/ (or next to the constitution) at that commit: an AMEND
+// id, an RF/INV id or a heading anchor of a spec.md. That it exists is all this can tell, not that the owner approved it.
+function recorded(root, commit, message, configPath) {
+  const find = args => { try { return git(root, ['grep', '-h', ...args]); } catch { return ''; } };
+  const dirs = [...new Set(['specs', path.posix.dirname(configPath)])].filter(dir => dir !== '.');
+  const specs = dirs.map(dir => `:(glob)${dir}/**/spec.md`);
+  const written = (id, where) => new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(find(['-F', '-e', id, commit, '--', ...where]));
+  // GitHub anchors: punctuation goes, every space becomes a hyphen.
+  const slug = text => text.replace(/^#+/, '').trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+  const headings = () => find(['-e', '^#', commit, '--', ...specs]).split('\n').map(slug);
+  return (message.match(/\bAMEND-[\w-]*\w/g) ?? []).some(id => written(id, dirs))
+    || [...message.matchAll(ANCHOR)].some(([, anchor]) => (/^(RF|INV|AMEND)-[\w-]+$/i.test(anchor) && written(anchor, specs))
+      || headings().includes(anchor.toLowerCase()));
+}
+const ANCHOR = /spec\.md#([\p{L}\p{N}_-]+)/gu;
+
 export function checkFrozen({ root = process.cwd(), base, red, constitution = 'specs/constitution.md' } = {}) {
   try {
     root = rootOf(root);
     const baseHash = revision(root, base);
     git(root, ['merge-base', '--is-ancestor', baseHash, 'HEAD']);
     const changes = git(root, ['log', '--format=%H%x09%s', '--ancestry-path', `${baseHash}..HEAD`]).trim().split('\n').filter(Boolean);
-    const selected = red ? revision(root, red) : changes.find(line => /^[^\t]+\ttest\(red\):/.test(line))?.split('\t')[0];
+    // Without a pinned red the oldest one is the boundary (the log is newest first).
+    const selected = red ? revision(root, red) : changes.filter(line => /^[^\t]+\ttest\(red\):/.test(line)).at(-1)?.split('\t')[0];
     if (!selected || !changes.some(line => line.startsWith(selected + '\t'))) throw new Error('No frozen test(red): boundary inside the confirmed change');
     git(root, ['merge-base', '--is-ancestor', selected, 'HEAD']);
     if (!/^test\(red\):/.test(git(root, ['show', '-s', '--format=%s', selected]))) throw new Error('Pinned red revision is not a test(red): commit');
@@ -69,9 +91,13 @@ export function checkFrozen({ root = process.cwd(), base, red, constitution = 's
       const touched = paths(git(root, ['diff-tree', '--root', '-m', '-r', '--no-commit-id', '--no-renames', '--name-only', '-z', commit])).filter(match);
       if (!touched.length) continue;
       const message = git(root, ['show', '-s', '--format=%B', commit]);
-      const cited = /^test\(amend\):/.test(message) && /\bAMEND-[\w-]+\b|spec\.md#[\w-]+/.test(message);
+      const cites = /^test\(amend\):/.test(message) && /\bAMEND-[\w-]+\b|spec\.md#[\p{L}\p{N}_-]+/u.test(message);
+      const cited = cites && recorded(root, commit, message, configPath);
+      // A pinned red is the confirmed boundary: nothing changes after it without an amendment.
+      if (!red && /^test\(red\):/.test(message) && onlyAdds(root, commit, match)) continue;
       for (const file of touched) {
         if (cited) amended.push({ commit, path: file });
+        else if (cites) errors.push(`${file}: test changed by ${commit.slice(0, 12)} citing an amendment not found under specs/`);
         else errors.push(`${file}: test changed by ${commit.slice(0, 12)} without a cited test(amend):`);
       }
     }
