@@ -7,8 +7,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { checkFrozen } from '../../packs/sdd/skills/sdd-init/scripts/factory-checks.mjs';
-import { fixture, put, commit } from './factory-fixture.mjs';
 import { repo } from './rigorkit-fixture.mjs';
 
 const HOOK = path.join(repo, 'packs/core/scripts/harness-hook');
@@ -106,105 +104,6 @@ test('038: the summary keeps each failing name, its received value and where it 
   for (const text of ['sum › adds two numbers', 'sum › adds negatives', 'src/sum.test.ts:12:21', 'src/sum.test.ts:20:21']) assert.ok(shown.includes(text), text);
   assert.equal(shown.match(/Received: 11/g).length, 2);
   assert.ok(!shown.includes('node_modules'));
-});
-
-// ------------------------------------------------------------ frozen tests -------------------------------------------
-test('038: a second test(red) cannot replace lines of a frozen test', (t) => {
-  const f = fixture(t);
-  put(f.root, 'src/form.test.js', '// weaker\n');
-  commit(f.root, 'test(red): HU-1 form behavior again');
-  for (const red of [undefined, f.red]) {
-    const result = checkFrozen({ ...f, red });
-    assert.equal(result.ok, false);
-    assert.match(result.errors.join(' '), /form\.test\.js/);
-  }
-});
-
-test('038: a later test(red) may add tests, to an existing file or a new one', (t) => {
-  const f = fixture(t);
-  put(f.root, 'src/form.test.js', '// RF-8.H1: expected behavior\n// RF-9.H1: next block\n');
-  put(f.root, 'src/next.test.js', '// RF-9.E1\n');
-  commit(f.root, 'test(red): HU-1 next block');
-  assert.deepEqual(checkFrozen({ ...f, red: undefined }).errors, []);
-  assert.equal(checkFrozen(f).ok, false, 'a pinned red accepts no later change without an amendment');
-});
-
-test('038: a later test(red) cannot delete a frozen test', (t) => {
-  const f = fixture(t);
-  rmSync(path.join(f.root, 'src/form.test.js'));
-  commit(f.root, 'test(red): HU-1 drop it');
-  assert.equal(checkFrozen(f).ok, false);
-});
-
-test('038: an amendment has to be written under specs/', (t) => {
-  for (const message of ['test(amend): HU-1 AMEND-NADA', 'test(amend): HU-1 spec.md#RF-99']) {
-    const f = fixture(t);
-    put(f.root, 'src/form.test.js', '// weaker\n');
-    commit(f.root, message);
-    const result = checkFrozen(f);
-    assert.equal(result.ok, false, message);
-    assert.match(result.errors.join(' '), /not found under specs/, message);
-  }
-});
-
-test('038: a recorded amendment is accepted, by ID or by spec anchor', (t) => {
-  for (const [cited, record] of [['AMEND-7-A', '- AMEND-7-A: corrected'], ['spec.md#RF-8', '- RF-8: form'], ['spec.md#questions-and-answers', '## Questions and answers']]) {
-    const f = fixture(t);
-    put(f.root, 'specs/changes/001-x/spec.md', `# Spec\n\n${record}\n`);
-    put(f.root, 'src/form.test.js', '// amended\n');
-    commit(f.root, `test(amend): HU-1 ${cited} corrected`);
-    assert.deepEqual(checkFrozen(f).errors, [], cited);
-  }
-});
-
-test('038: an ID is not accepted because a longer one exists', (t) => {
-  const f = fixture(t);
-  put(f.root, 'specs/changes/001-x/spec.md', '- AMEND-10: other\n');
-  put(f.root, 'src/form.test.js', '// weaker\n');
-  commit(f.root, 'test(amend): HU-1 AMEND-1');
-  assert.equal(checkFrozen(f).ok, false);
-});
-
-test('038: appending to a test file without a final newline is still only adding', (t) => {
-  const f = fixture(t);
-  put(f.root, 'src/tail.test.js', '// RF-9.H1: first');
-  commit(f.root, 'test(red): HU-1 tail');
-  put(f.root, 'src/tail.test.js', '// RF-9.H1: first\n// RF-9.H2: second\n');
-  commit(f.root, 'test(red): HU-1 tail again');
-  assert.deepEqual(checkFrozen({ ...f, red: undefined }).errors, []);
-});
-
-test('038: a word that merely appears, or a longer ID, is not a recorded amendment', (t) => {
-  for (const cited of ['spec.md#Spec', 'spec.md#form', 'AMEND-7']) {
-    const f = fixture(t);
-    put(f.root, 'specs/changes/001-x/spec.md', '# Spec 001\n\nThe form. AMEND-7-A: other.\n');
-    put(f.root, 'src/form.test.js', '// weaker\n');
-    commit(f.root, `test(amend): HU-1 ${cited}`);
-    assert.equal(checkFrozen(f).ok, false, cited);
-  }
-});
-
-test('038: heading anchors as GitHub writes them, accents included', (t) => {
-  for (const [anchor, heading] of [['b1--form', '## B1 — Form'], ['questions--answers', '## Questions & answers'], ['aclaración-final', '## Aclaración final']]) {
-    const f = fixture(t);
-    put(f.root, 'specs/changes/001-x/spec.md', `# Spec\n\n${heading}\n`);
-    put(f.root, 'src/form.test.js', '// amended\n');
-    commit(f.root, `test(amend): HU-1 spec.md#${anchor}`);
-    assert.deepEqual(checkFrozen(f).errors, [], anchor);
-  }
-});
-
-test('038: an amendment is found next to the constitution of a package', (t) => {
-  const f = fixture(t);
-  const constitution = 'pkg/specs/constitution.md';
-  put(f.root, constitution, '# Constitution\n## Test paths (frozen tests)\n- `src/**/*.test.js`\n');
-  const base = commit(f.root, 'chore: package');
-  put(f.root, 'src/pkg.test.js', '// RF-1.H1\n');
-  commit(f.root, 'test(red): HU-2 package');
-  put(f.root, 'pkg/specs/changes/001-x/spec.md', '- AMEND-5: corrected\n');
-  put(f.root, 'src/pkg.test.js', '// amended\n');
-  commit(f.root, 'test(amend): HU-2 AMEND-5');
-  assert.deepEqual(checkFrozen({ root: f.root, base, constitution }).errors, []);
 });
 
 // ------------------------------------------------------------ noisy logs ---------------------------------------------

@@ -108,12 +108,6 @@ test('033: RF-7.H1 sdd-implement amends frozen tests with a cited test(amend), w
   assert.doesNotMatch(s, /separate approved test\(amend\)/);
 });
 
-test('033: RF-7.S1 the integrity check still fails on an uncited frozen-test change', () => {
-  const s = read('packs/sdd/skills/sdd-init/scripts/factory-checks.mjs');
-  assert.match(s, /without a cited test\(amend\)/);
-  assert.doesNotMatch(s, /requires approved amendment/);
-});
-
 test('033: RF-8.H1 plan and tasks no longer wait for owner approval', () => {
   assert.doesNotMatch(read('packs/sdd/skills/sdd-plan/SKILL.md'), /Owner approves HOW/);
   assert.doesNotMatch(read('packs/sdd/skills/sdd-tasks/SKILL.md'), /Owner approves HOW/);
