@@ -1,0 +1,32 @@
+Usage: rigorkit clean-checkers [--dry-run] [<folder>]
+
+Removes the SDD checkers that older versions of rigorkit copied into a
+project's specs/scripts/: check-frozen-tests.mjs, check-branch-trace.mjs,
+check-scenarios.mjs and factory-checks.mjs. DevBooster runs these checks now
+(rigorkit script verify).
+
+It lists what it would remove and what it keeps, names the tracked files that
+still mention a copy, then asks once. Only a copy whose content a rigorkit
+release published is removed, ignoring carriage returns and spaces at the end
+of a line. A copy you changed stays, with the copies it needs or that need it.
+Nothing is removed unless the three checks can run in the project.
+
+The folder is the current one by default. Inside a Git repository, the nearest
+specs/scripts/ with copies is cleaned, from that folder up to the repository's
+root, and the whole repository is searched for names of them. In a monorepo,
+run it once for each package that has copies.
+
+Options:
+  --dry-run             List only; ask and remove nothing
+  --help                Show this help
+
+Examples:
+  rigorkit clean-checkers --dry-run
+  rigorkit clean-checkers ~/code/app
+
+Writes:
+  Deletes only those four files under specs/scripts/, after you answer y.
+
+Exit status: 0 done, nothing to do or you said no; 1 when something could not
+be checked, read or removed, or there is no terminal to ask in; 2 for invalid
+arguments; 3 when the folder does not exist.

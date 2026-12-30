@@ -138,6 +138,8 @@ Use `rigorkit script code-context find <symbol> [path]` to locate textual refere
 
 `rigorkit script verify <tests|trace|scenarios>` runs the SDD checks (frozen tests, branch trace, scenario coverage) with DevBooster. It exits 0 when the check passes, 1 when it fails and 2 when it could not check: DevBooster is missing, or the version the project pins has no `verify`.
 
+Older releases copied those checks into a project's `specs/scripts/`. `rigorkit clean-checkers [--dry-run] [<folder>]` lists the copies, names the tracked files that still mention them and removes, after you answer y, only those whose content a release published; a copy you changed stays. In a monorepo, run it once for each package that has copies.
+
 ### Terminal colors
 Rigorkit colors its own terminal output: additions and successes green, removals and errors red, questions and warnings yellow, headings cyan. Paths and ordinary text keep the terminal default. Each output channel decides independently; pipes and files stay plain. A non-empty `NO_COLOR` (including `NO_COLOR=1` or `NO_COLOR=0`) or `TERM=dumb` disables colors. An empty `NO_COLOR` does not disable them. Agents using a pseudoterminal must set `NO_COLOR=1`.
 

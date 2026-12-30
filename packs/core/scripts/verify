@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # verify <tests|trace|scenarios> [args] — the SDD checks, run by DevBooster.
 # Exit 0 passed, 1 failed, 2 could not check (one line starting with "verify:"). Reads only.
+# `verify supports <check>` only asks whether that check can run here (rigorkit clean-checkers).
 set -u
 
 usage() { printf 'verify: usage: verify <tests|trace|scenarios> [args] (arguments: devbooster verify <check> --help)\n'; }
 # 015 INV-1: every way of not running ends with exit 2, never as a pass.
 stop() { printf 'verify: could not check: %s\n' "$1" >&2; exit 2; }
 
+probe=0
 case ${1-} in
   -h|--help) usage; exit 0 ;;
   tests|trace|scenarios) check=$1 ;;
+  supports)
+    case ${2-} in tests|trace|scenarios) check=$2 probe=1 ;; *) usage >&2; exit 2 ;; esac ;;
   *) usage >&2; exit 2 ;;
 esac
 
@@ -76,6 +80,7 @@ if [[ -z $engine ]]; then
   stop "no DevBooster here has \`verify $check\`. Update it with: $install; or install the version .devbooster/config.yaml pins (rigorkit update --devbooster-version X.Y.Z), or raise its \`version:\`. If .devbooster/config.yaml cannot be read or its \`version:\` is invalid, fix it"
 fi
 
+[[ $probe -eq 0 ]] || { echo devbooster-supports-v1; exit 0; }
 "$engine" verify "$@"
 status=$?
 case $status in
