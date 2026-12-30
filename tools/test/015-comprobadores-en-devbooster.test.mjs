@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { home, put, run, repo, testRemote, cloneAt, writeState, now, envFor, pty, NEED_PTY } from './update-fixture.mjs';
@@ -222,5 +222,84 @@ describe('015-comprobadores-en-devbooster: update', { skip: NEED_PTY }, () => {
     const o = s.update([[`${s.folder} was edited. Overwrite or keep? [o/k]`, 'o']]);
     assert.deepEqual(s.kept(), [], o.out);
     assert.doesNotMatch(o.out, WARNING);
+  });
+});
+
+describe('015-comprobadores-en-devbooster: the way out that is suggested works', () => {
+  for (const [name, options] of [['no DevBooster', { engine: false }], ['a DevBooster without the check', { has: ['check'] }]]) {
+    it(`RF-14.H1: with ${name} it names a version that has verify`, t => {
+      const r = box(t, options).ask(['tests', '--base', 'x']);
+      assert.match(r.err, /rigorkit update --with-devbooster --devbooster-version 2\.1\.0/);
+    });
+  }
+
+  it('RF-14.E1: it also says the project configuration may be the reason', t => {
+    assert.match(box(t, { has: ['check'] }).ask(['tests', '--base', 'x']).err, /\.devbooster\/config\.yaml cannot be read/);
+  });
+
+  it('RF-13.H2: the CI prepares Yarn before it builds DevBooster', () => {
+    const workflow = read('.github/workflows/pages.yml');
+    const enabled = workflow.indexOf('corepack enable');
+    assert.ok(enabled >= 0 && enabled < workflow.indexOf('lib/devbooster.sh'));
+  });
+
+  it('RF-13.H1: the script can be run by rigorkit script', () => {
+    assert.ok(statSync(SCRIPT).mode & 0o100);
+  });
+
+  for (const sub of ['', 'src']) {
+    it(`RF-14.S1: with HOME as a repository, a dependency of a project is not run (asked from '${sub}')`, t => {
+      const b = box(t, { engine: false });
+      git(b.userHome, ['init', '-q']);
+      const project = path.join(b.userHome, 'proj');
+      const planted = path.join(b.root, 'planted');
+      mkdirSync(path.join(project, sub), { recursive: true });
+      executable(path.join(project, 'node_modules/.bin/devbooster'), engine(planted));
+      const r = b.ask(['scenarios'], { cwd: path.join(project, sub), extraPath: [path.join(project, 'node_modules/.bin')] });
+      assert.equal(r.status, 2);
+      assert.equal(existsSync(planted), false);
+    });
+  }
+
+  it('RF-14.S1: with HOME as a repository, a devbooster in the current folder is not run', t => {
+    const b = box(t, { engine: false });
+    git(b.userHome, ['init', '-q']);
+    const project = path.join(b.userHome, 'proj');
+    const planted = path.join(b.root, 'planted');
+    executable(path.join(project, 'bin/devbooster'), engine(planted));
+    assert.equal(b.ask(['scenarios'], { cwd: project, extraPath: [path.join(project, 'bin')] }).status, 2);
+    assert.equal(existsSync(planted), false);
+  });
+});
+
+describe('015-comprobadores-en-devbooster: the core pack documents the script', () => {
+  it('RF-15.H1: the pack table and the helper examples list verify', () => {
+    assert.match(read('packs/core/README.md'), /^\| verify <tests\\\|trace\\\|scenarios>/m);
+    assert.match(read('help/helper-scripts.md'), /rigorkit script verify tests --base/);
+    assert.doesNotMatch(read('packs/sdd/skills/sdd-init/SKILL.md'), /scenario checker/);
+  });
+});
+
+describe('015-comprobadores-en-devbooster: update of a registered project', { skip: NEED_PTY }, () => {
+  it('RF-15.F1: a project folder the owner keeps is named too', t => {
+    const h = home(t);
+    const r = testRemote(t, h.root);
+    r.release('0.3.0', withCopies);
+    const clone = cloneAt(h.HOME, r.bare, 'v0.3.0');
+    const env = envFor(h);
+    const project = path.join(h.root, 'project');
+    mkdirSync(project);
+    const installed = run('bash', [path.join(clone, 'install.sh'), '--project', project, '--pack', 'sdd', '--agent', 'claude'], { env, cwd: h.HOME });
+    assert.equal(installed.status, 0, installed.out);
+    r.release('0.4.0');
+    writeState(h.HOME, { checked: now(), newest: '' });
+    const folder = path.join(project, '.claude/skills/sdd-init');
+    appendFileSync(path.join(folder, 'SKILL.md'), '\nmy edit\n');
+    const o = pty(path.join(clone, 'bin/rigorkit'), ['update'], { env, eof: true, timeout: 90, steps: [
+      [`Update project ${project} (0.3.0 -> 0.4.0)? [y/N]`, 'y'],
+      [`${folder} was edited. Overwrite or keep? [o/k]`, 'k'],
+    ] });
+    assert.match(o.out, WARNING);
+    assert.ok(existsSync(path.join(folder, 'scripts/factory-checks.mjs')), o.out);
   });
 });
