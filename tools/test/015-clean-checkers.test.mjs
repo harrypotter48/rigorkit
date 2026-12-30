@@ -450,3 +450,81 @@ describe('015-comprobadores-en-devbooster: clean-checkers in a project that is n
     assert.deepEqual(b.left(), COPIES);
   });
 });
+
+// Runs the command in a terminal and appends a line to `target` while the question is open.
+const EDIT_AT_THE_QUESTION = `
+import os, pty, select, sys, time
+target, cmd = sys.argv[1], sys.argv[2:]
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp(cmd[0], cmd)
+out, sent, end = b'', False, time.time() + 30
+while time.time() < end:
+    if select.select([fd], [], [], 0.2)[0]:
+        try: chunk = os.read(fd, 4096)
+        except OSError: chunk = b''
+        if not chunk: break
+        out += chunk
+    if not sent and b'[y/N]' in out:
+        with open(target, 'a') as f: f.write('// edited while you decided\\n')
+        os.write(fd, b'y\\n')
+        sent = True
+_, status = os.waitpid(pid, 0)
+sys.stdout.write(out.decode('utf-8', 'replace'))
+sys.exit(os.waitstatus_to_exitcode(status))
+`;
+
+describe('015-comprobadores-en-devbooster: the guards of clean-checkers', { skip: NEED_PTY }, () => {
+  it('RF-18.F1: a copy that changes while the question is open stays, with the one it needs', t => {
+    const b = box(t);
+    const r = run('python3', ['-c', EDIT_AT_THE_QUESTION, b.file('check-frozen-tests.mjs'), b.bin, 'clean-checkers'],
+      { cwd: b.dir, env: b.env });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /it changed after it was listed/);
+    assert.match(r.out, /a copy that uses it is still there/);
+    assert.deepEqual(b.left(), ['factory-checks.mjs', 'check-frozen-tests.mjs']);
+  });
+
+  it('RF-19.F1: the checks are asked for in the project that is cleaned', t => {
+    const b = box(t);
+    put(path.join(b.h.HOME, '.dev-productivity-suite/bin/devbooster'),
+      '#!/bin/sh\n[ "$1" = supports ] && [ ! -e .no-verify ] && echo devbooster-supports-v1\n', 0o755);
+    put(path.join(b.dir, '.no-verify'), '');
+    const r = b.plain([b.dir], { cwd: b.h.root });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, NOTHING_REMOVED);
+    assert.deepEqual(b.left(), COPIES);
+  });
+
+  it('RF-19.F1: a custom core pack without verify counts as unavailable', t => {
+    const b = box(t);
+    mkdirSync(path.join(b.h.HOME, '.rigorkit/custom/packs/core'), { recursive: true });
+    const r = b.plain();
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, NOTHING_REMOVED);
+    assert.deepEqual(b.left(), COPIES);
+  });
+
+  it('RF-17.E1: content between two releases, that neither shipped, is kept', t => {
+    const b = box(t);
+    for (const version of ['draft', 'v3']) {
+      for (const name of COPIES) put(path.join(b.clone, PUBLISHED, name), published(name, version));
+      commit(b.clone, version);
+    }
+    git(b.clone, 'tag', 'v0.4.0');
+    writeFileSync(b.file('check-scenarios.mjs'), published('check-scenarios.mjs', 'draft'));
+    writeFileSync(b.file('factory-checks.mjs'), published('factory-checks.mjs', 'v3'));
+    const r = b.plain(['--dry-run']);
+    assert.ok(keeps(r.out, 'check-scenarios.mjs'), r.out);
+    assert.ok(removes(r.out, 'factory-checks.mjs'), r.out);
+  });
+
+  it('RF-18.H1: what a kept copy names is kept too', t => {
+    const b = box(t);
+    writeFileSync(b.file('check-scenarios.mjs'), "import './factory-checks.mjs';\n");
+    const r = b.answer('y');
+    assert.ok(keeps(r.out, 'factory-checks.mjs'), r.out);
+    assert.match(r.out, /check-scenarios\.mjs names it/);
+    assert.deepEqual(b.left(), COPIES);
+  });
+});
