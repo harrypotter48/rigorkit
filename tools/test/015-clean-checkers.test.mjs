@@ -542,3 +542,66 @@ describe('015-comprobadores-en-devbooster: clean-checkers needs a confirmation, 
     assert.deepEqual(b.left(), COPIES);
   });
 });
+
+/** A repository whose copies live in packages/<name>/specs/scripts. */
+function monorepo(t, names = ['api'], root = []) {
+  const b = box(t, { copies: root });
+  const packages = Object.fromEntries(names.map(name => {
+    const dir = path.join(b.dir, 'packages', name);
+    for (const copy of COPIES) put(path.join(dir, 'specs/scripts', copy), published(copy, 'v2'));
+    mkdirSync(path.join(dir, 'src'));
+    const left = () => COPIES.filter(copy => existsSync(path.join(dir, 'specs/scripts', copy)));
+    return [name, { dir, left }];
+  }));
+  commit(b.dir, 'packages');
+  return { ...b, packages };
+}
+
+describe('015-comprobadores-en-devbooster: clean-checkers in a repository with packages', { skip: NEED_PTY }, () => {
+  it('RF-16.E3: from inside a package, or naming it, its copies are the ones listed', t => {
+    const b = monorepo(t);
+    const { dir } = b.packages.api;
+    for (const [args, cwd] of [[[dir], b.dir], [[], path.join(dir, 'src')]]) {
+      const r = b.plain(['--dry-run', ...args], { cwd });
+      assert.equal(r.status, 0, r.out);
+      assert.match(r.out, /packages\/api\/specs\/scripts/);
+      for (const name of COPIES) assert.ok(removes(r.out, name), `${name}\n${r.out}`);
+    }
+  });
+
+  it('RF-16.E3: the nearest folder with copies wins; the root and the other packages stay', t => {
+    const b = monorepo(t, ['api', 'web'], COPIES);
+    const r = b.answer('y', [], { cwd: b.packages.api.dir });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(b.packages.api.left(), [], r.out);
+    assert.deepEqual(b.packages.web.left(), COPIES, r.out);
+    assert.deepEqual(b.left(), COPIES, r.out);
+  });
+
+  it('RF-16.S1: a linked specs folder of a package stops it, and the root copies stay', t => {
+    const b = monorepo(t, [], COPIES);
+    const outside = path.join(b.h.root, 'outside');
+    put(path.join(outside, 'scripts/check-scenarios.mjs'), published('check-scenarios.mjs', 'v2'));
+    const pkg = path.join(b.dir, 'packages/api');
+    mkdirSync(pkg, { recursive: true });
+    symlinkSync(outside, path.join(pkg, 'specs'));
+    const r = b.plain([], { cwd: pkg });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, NOTHING_REMOVED);
+    assert.match(r.out, /is a link/);
+    assert.ok(existsSync(path.join(outside, 'scripts/check-scenarios.mjs')), r.out);
+    assert.deepEqual(b.left(), COPIES);
+  });
+
+  it('RF-20.E2: the whole repository is searched for names of a package copy', t => {
+    const b = monorepo(t, ['api', 'web']);
+    put(path.join(b.dir, 'ci.yml'), 'run: node packages/api/specs/scripts/check-scenarios.mjs\n');
+    put(path.join(b.packages.api.dir, 'specs/archive/001/notes.md'), 'check-scenarios.mjs\n');
+    put(path.join(b.packages.web.dir, 'specs/scripts/check-frozen-tests.mjs'), "import './factory-checks.mjs';\n");
+    commit(b.dir, 'references');
+    const r = b.plain(['--dry-run'], { cwd: b.packages.api.dir });
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /^ {2}ci\.yml$/m);
+    assert.doesNotMatch(r.out, /notes\.md|packages\/web/);
+  });
+});
