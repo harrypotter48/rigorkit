@@ -605,3 +605,49 @@ describe('015-comprobadores-en-devbooster: clean-checkers in a repository with p
     assert.doesNotMatch(r.out, /notes\.md|packages\/web/);
   });
 });
+
+describe('015-comprobadores-en-devbooster: clean-checkers says what it did not search and where it went', { skip: NEED_PTY }, () => {
+  it('RF-20.E2: a changed copy of another package that imports these ones is listed', t => {
+    const b = monorepo(t, ['web'], COPIES);
+    put(path.join(b.packages.web.dir, 'specs/scripts/check-scenarios.mjs'),
+      "import '../../../../specs/scripts/factory-checks.mjs';\n");
+    commit(b.dir, 'web uses the root copy');
+    const r = b.plain(['--dry-run']);
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /^ {2}packages\/web\/specs\/scripts\/check-scenarios\.mjs$/m);
+    assert.doesNotMatch(r.out, /^ {2}packages\/web\/specs\/scripts\/check-branch-trace\.mjs$/m);
+  });
+
+  it('RF-20.F1: files left out of a sparse checkout make the search partial', t => {
+    const b = box(t);
+    put(path.join(b.dir, 'ci.yml'), 'run: node specs/scripts/check-scenarios.mjs\n');
+    commit(b.dir, 'ci');
+    git(b.dir, 'update-index', '--skip-worktree', 'ci.yml');
+    rmSync(path.join(b.dir, 'ci.yml'));
+    const r = b.plain(['--dry-run']);
+    assert.match(r.out, /could not search all/, r.out);
+    assert.doesNotMatch(r.out, /No tracked file names/);
+  });
+
+  it('RF-16.E3: it says when the copies listed are above the folder that was named', t => {
+    const b = monorepo(t, [], COPIES);
+    const pkg = path.join(b.dir, 'packages/api');
+    mkdirSync(pkg, { recursive: true });
+    const r = b.plain(['--dry-run'], { cwd: pkg });
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /none of its own.*above/, r.out);
+    assert.doesNotMatch(b.plain(['--dry-run']).out, /none of its own/);
+  });
+
+  it('RF-16.S1: a linked specs folder with no copies behind it does not send the cleanup above', t => {
+    const b = monorepo(t, [], COPIES);
+    const pkg = path.join(b.dir, 'packages/api');
+    mkdirSync(pkg, { recursive: true });
+    symlinkSync(path.join(b.h.root, 'not-there'), path.join(pkg, 'specs'));
+    const r = b.plain([], { cwd: pkg });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /is a link/);
+    assert.match(r.out, NOTHING_REMOVED);
+    assert.deepEqual(b.left(), COPIES);
+  });
+});
