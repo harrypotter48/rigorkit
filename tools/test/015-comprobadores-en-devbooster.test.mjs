@@ -303,3 +303,12 @@ describe('015-comprobadores-en-devbooster: update of a registered project', { sk
     assert.ok(existsSync(path.join(folder, 'scripts/factory-checks.mjs')), o.out);
   });
 });
+
+describe('015-comprobadores-en-devbooster: every station names the new command', () => {
+  it('RF-13.E1: sdd-tests and sdd-verify ask rigorkit script verify, not a checker of the project', () => {
+    const skill = name => readFileSync(path.join(repo, 'packs/sdd/skills', name, 'SKILL.md'), 'utf8');
+    assert.match(skill('sdd-tests'), /rigorkit script verify scenarios/);
+    assert.doesNotMatch(skill('sdd-tests'), /Project scenario checker/);
+    for (const check of ['tests', 'trace', 'scenarios']) assert.match(skill('sdd-verify'), new RegExp(`rigorkit script verify ${check}`));
+  });
+});
