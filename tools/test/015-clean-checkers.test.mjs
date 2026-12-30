@@ -493,6 +493,7 @@ describe('015-comprobadores-en-devbooster: the guards of clean-checkers', { skip
     const r = b.plain([b.dir], { cwd: b.h.root });
     assert.equal(r.status, 1, r.out);
     assert.match(r.out, NOTHING_REMOVED);
+    assert.doesNotMatch(r.out, /no terminal/);   // it stops at the checks, not at the question
     assert.deepEqual(b.left(), COPIES);
   });
 
@@ -502,6 +503,7 @@ describe('015-comprobadores-en-devbooster: the guards of clean-checkers', { skip
     const r = b.plain();
     assert.equal(r.status, 1, r.out);
     assert.match(r.out, NOTHING_REMOVED);
+    assert.doesNotMatch(r.out, /no terminal/);   // it stops at the checks, not at the question
     assert.deepEqual(b.left(), COPIES);
   });
 
