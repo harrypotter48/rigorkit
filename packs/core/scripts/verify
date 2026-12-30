@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# verify <tests|trace|scenarios> [args] — the SDD checks, run by DevBooster.
+# Exit 0 passed, 1 failed, 2 could not check (one line starting with "verify:"). Reads only.
+set -u
+
+usage() { printf 'verify: usage: verify <tests|trace|scenarios> [args] (arguments: devbooster verify <check> --help)\n'; }
+# 015 INV-1: every way of not running ends with exit 2, never as a pass.
+stop() { printf 'verify: could not check: %s\n' "$1" >&2; exit 2; }
+
+case ${1-} in
+  -h|--help) usage; exit 0 ;;
+  tests|trace|scenarios) check=$1 ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+# 015 RF-14.S1: a relative entry of PATH would run whatever the current folder holds.
+clean=
+IFS=: read -r -a entries <<<"${PATH-}"
+for entry in ${entries[@]+"${entries[@]}"}; do
+  [[ $entry == /* ]] && clean+=${clean:+:}$entry
+done
+PATH=$clean
+
+# The checked project: `--root` for tests and trace, the current folder otherwise.
+folder=$PWD
+if [[ $check != scenarios ]]; then
+  args=("$@")
+  for ((i = 1; i + 1 < ${#args[@]}; i += 2)); do
+    if [[ ${args[i]} == --root && -d ${args[i+1]} ]]; then folder=$(cd -- "${args[i+1]}" && pwd -P) || folder=$PWD; fi
+  done
+fi
+
+# The folders whose content is project content: a `devbooster` inside them is not DevBooster.
+home=$(cd -- "${HOME:-/nonexistent}" 2>/dev/null && pwd -P) || home=
+projects=()
+for dir in "$PWD" "$folder"; do
+  here=$(cd -- "$dir" && pwd -P) || continue
+  top=$(git -c core.fsmonitor=false -C "$here" rev-parse --show-toplevel 2>/dev/null) || top=
+  # A repository of dotfiles at HOME is not a project; neither is a folder that holds HOME.
+  if [[ -n $top && $top != "$home" ]]; then
+    projects+=("$top")
+  elif [[ $home/ != "${here%/}/"* ]]; then
+    projects+=("$here")
+  fi
+done
+
+outside_project() { # candidate -> status 0 when neither it nor what it links to is inside a project
+  local real dir
+  [[ $1 != */node_modules/.bin/* ]] || return 1   # a dependency of some project, wherever it is
+  command -v node >/dev/null 2>&1 || return 1
+  real=$(node -e 'process.stdout.write(require("fs").realpathSync(process.argv[1]))' "$1" 2>/dev/null) || return 1
+  for dir in ${projects[@]+"${projects[@]}"}; do
+    [[ $real == "$dir"/* || $1 == "$dir"/* ]] && return 1
+  done
+  return 0
+}
+
+command -v node >/dev/null 2>&1 || stop 'Node.js is not installed'
+# The managed install first, then PATH, as rules-check does; stricter about project files.
+engine= found=0
+while IFS= read -r candidate; do
+  [[ $candidate == /* && -x $candidate && ! -d $candidate ]] || continue
+  outside_project "$candidate" || continue
+  found=1
+  # 015 RF-14.E1: the version that would run for the checked project answers.
+  if [[ $(cd -- "$folder" && "$candidate" supports "verify-$check" 2>/dev/null) == devbooster-supports-v1 ]]; then
+    engine=$candidate
+    break
+  fi
+done < <(printf '%s\n' "${HOME:-/nonexistent}/.dev-productivity-suite/bin/devbooster"; type -aP devbooster 2>/dev/null)
+
+if [[ -z $engine ]]; then
+  # `--with-devbooster` alone stays on the accepted major (1 at first), which has no `verify`.
+  install='rigorkit update --with-devbooster --devbooster-version 2.1.0 (or newer)'
+  [[ $found -eq 1 ]] || stop "DevBooster is not installed. Install it with: $install"
+  stop "no DevBooster here has \`verify $check\`. Update it with: $install; or install the version .devbooster/config.yaml pins (rigorkit update --devbooster-version X.Y.Z), or raise its \`version:\`. If .devbooster/config.yaml cannot be read or its \`version:\` is invalid, fix it"
+fi
+
+"$engine" verify "$@"
+status=$?
+case $status in
+  0|1|2) exit "$status" ;;
+  *) stop "DevBooster ended with status $status; this is not a pass" ;;
+esac

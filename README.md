@@ -39,7 +39,7 @@ Keep only the behavior and constraints agreed for this slice. Missing informatio
 ### Execution boundary
 With the Claude Code or Codex harness (`rigorkit install --harness`) the agent runs the declared test, build, lint and typecheck tasks through `devbooster run <task>` without asking. Without it (Cursor and OpenCode included) it gives you the commands and reports them pending. Browser sessions, Docker, end-to-end tests, installation, migrations, seeds and deployment require an explicit request. If a test requires unavailable services or restricted infrastructure, report it as pending; do not start the infrastructure. Stricter adopting-project rules still apply.
 
-Local stations and agents now carry this contract; setup includes frozen-test and lexical branch-trace checks. See the [execution and evidence details](packs/sdd/README.md#implemented-factory-checks) and [agency-agents adaptations](packs/sdd/agency-adaptations.md). Per-project adoption and actual model instruction-following need their own evidence. Existing installed copies require reinstall; both base reviewers remain enabled.
+Local stations and agents now carry this contract; frozen-test and lexical branch-trace checks run with `rigorkit script verify`. See the [execution and evidence details](packs/sdd/README.md#implemented-factory-checks) and [agency-agents adaptations](packs/sdd/agency-adaptations.md). Per-project adoption and actual model instruction-following need their own evidence. Existing installed copies require reinstall; both base reviewers remain enabled.
 
 ## Departments, lanes and packs
 A **department** is a common responsibility. A **lane** adapts those responsibilities to a work type. A **pack** distributes reusable stations and agents under `<pack>-<role>` names; it is neither a department nor an execution instance.
@@ -136,6 +136,8 @@ Your own packs and scripts go in `~/.rigorkit/custom/packs` and `~/.rigorkit/cus
 
 Use `rigorkit script code-context find <symbol> [path]` to locate textual references as one `path:line[,line...]` row per file. It uses an available `rg` and defaults to the current directory. See [helper examples](help/helper-scripts.md).
 
+`rigorkit script verify <tests|trace|scenarios>` runs the SDD checks (frozen tests, branch trace, scenario coverage) with DevBooster. It exits 0 when the check passes, 1 when it fails and 2 when it could not check: DevBooster is missing, or the version the project pins has no `verify`.
+
 ### Terminal colors
 Rigorkit colors its own terminal output: additions and successes green, removals and errors red, questions and warnings yellow, headings cyan. Paths and ordinary text keep the terminal default. Each output channel decides independently; pipes and files stay plain. A non-empty `NO_COLOR` (including `NO_COLOR=1` or `NO_COLOR=0`) or `TERM=dumb` disables colors. An empty `NO_COLOR` does not disable them. Agents using a pseudoterminal must set `NO_COLOR=1`.
 
@@ -179,7 +181,7 @@ the public repository.
 
 Building a release runs code from the DevBooster repository (`yarn install`
 and `yarn build`) on your machine: you trust that repository, as you do your
-own tools. The bundled helpers remain available without DevBooster.
+own tools. The other bundled helpers remain available without DevBooster; `rigorkit script verify` needs it.
 
 ### Find and register your projects
 Every `rigorkit install --project <dir>` registers that project in `~/.local/state/rigorkit/projects`; projects installed before 0.6.0 are found with `rigorkit scan`.

@@ -39,11 +39,15 @@ jobs:
         run: npm run test:browser
       - name: Validate final production output
         run: npm run check:site
+      - name: Install the DevBooster that runs the SDD checks
+        run: |
+          corepack enable
+          bash ../lib/devbooster.sh --version 2.1.0
       - name: Verify scripted scenario coverage
         run: |
           spec=../specs/changes/002-website/spec.md
           if [ ! -f "$spec" ]; then spec=../specs/archive/002-website/spec.md; fi
-          node ../packs/sdd/skills/sdd-init/scripts/check-scenarios.mjs "$spec" --tests test
+          ../bin/rigorkit script verify scenarios "$spec" --tests test
       - name: Existing toolkit regression
         run: node --test ../tools/test/*.test.mjs
       - name: Configure existing Pages site

@@ -24,8 +24,8 @@ RF-n heading, ID | Type | Given | When | Then table, four typed rows; n/a reason
 - Timezone/day boundary/expiration/leap year.
 - Already canceled/deleted/closed/partly created state.
 ## Automated check
-specs/scripts/check-scenarios.mjs: 4 types/n/a reasons, test file with scenario+change ID (not [manual]). Existence only; assertions need title review/test lint.
+`rigorkit script verify scenarios` (needs DevBooster): 4 types/n/a reasons, test file with scenario+change ID (not [manual]). Existence only; assertions need title review/test lint.
 ```bash
-node specs/scripts/check-scenarios.mjs specs/changes/<id>/spec.md
+rigorkit script verify scenarios specs/changes/<id>/spec.md
 ```
 No args: all changes; zero tests warn, fail only with --strict (pre-push/CI); --tests <dir> scopes search.

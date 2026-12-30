@@ -15,3 +15,13 @@ rigorkit script spec-status .
 ```
 
 Prints each change ID, state and completed/total tasks. A completed two-file story is validated when its spec contains the exact `Artifacts: spec+tasks` line and its tasks contain `Validation: done`. Existing `validation.md` files still count for completed changes.
+
+## Run the SDD checks
+
+```sh
+rigorkit script verify tests --base <confirmed-base> --red <approved-red>
+rigorkit script verify trace --base <confirmed-base>
+rigorkit script verify scenarios specs/changes/<id>/spec.md
+```
+
+DevBooster runs them, in the version the project pins. Exit status 0 means the check passed, 1 that it failed, and 2 that it could not be checked: DevBooster is missing or older than 2.1.0, or the pinned version does not have the check. Exit 2 is never a pass.
