@@ -38,3 +38,4 @@ The frozen-test, branch-trace and scenario checks were copied into skill folders
 
 ## Amendments
 - AMEND-015-1 (owner, 2026-12-30): the checkers leave rigorkit, so their tests leave with them. Removed: `check-frozen-tests`, `check-branch-trace`, `check-scenarios` and `factory-cli` tests; the frozen-test cases of `038-harness-holes`; RF-2.F1 of 011; RF-7.S1 of 033; the fixtures only they used. Their cases run in DevBooster, `src/__tests__/015-verify-checkers.test.ts`. Not carried over: RF-8.H3 (copied scripts no longer exist) and RF-25.H1 of spec 001 (its own coverage check).
+- AMEND-015-2 (owner, 2026-12-30): `clean-checkers` is a new command of `rigorkit help`, so the tests that pin that list name it: RF-25.H1 of spec 008, RF-29.E1 of spec 010 and the plain help of 021 (RF-4.H1, E1, E2). Only the new entry is added.

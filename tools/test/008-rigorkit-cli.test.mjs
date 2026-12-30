@@ -5,7 +5,7 @@ import { readFileSync, appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { home, cloneCopy, put, stubScript, toolbox, run, snapshot, has, repo } from './rigorkit-fixture.mjs';
 
-const COMMANDS = ['install', 'update', 'scan', 'doctor', 'lane', 'script', 'help']; // AMEND-1 (016): scan; AMEND-1 (018): doctor; AMEND-029-A: lane
+const COMMANDS = ['install', 'update', 'scan', 'doctor', 'clean-checkers', 'lane', 'script', 'help']; // AMEND-1 (016): scan; AMEND-1 (018): doctor; AMEND-029-A: lane // AMEND-015-2: clean-checkers
 
 function setup(t, { clonePath } = {}) {
   const h = home(t);
