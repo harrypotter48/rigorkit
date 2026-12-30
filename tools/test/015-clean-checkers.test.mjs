@@ -381,3 +381,72 @@ describe('015-comprobadores-en-devbooster: clean-checkers names who still uses t
     assert.deepEqual(b.left(), []);
   });
 });
+
+describe('015-comprobadores-en-devbooster: clean-checkers in a project that is not trusted', { skip: NEED_PTY }, () => {
+  it('RF-20.H1: a missing object never makes Git run the project\'s transport command', t => {
+    const b = box(t);
+    const marker = path.join(b.h.root, 'fetched');
+    const transport = put(path.join(b.h.root, 'transport.sh'), `#!/bin/sh\ntouch '${marker}'\nexit 1\n`, 0o755);
+    put(path.join(b.dir, 'note.txt'), 'see check-scenarios.mjs\n');
+    commit(b.dir, 'note');
+    const blob = git(b.dir, 'rev-parse', 'HEAD:note.txt').trim();
+    git(b.dir, 'update-index', '--assume-unchanged', 'note.txt');
+    rmSync(path.join(b.dir, '.git/objects', blob.slice(0, 2), blob.slice(2)), { force: true });
+    for (const [key, value] of [
+      ['core.repositoryformatversion', '1'], ['extensions.partialclone', 'origin'],
+      ['remote.origin.url', `ext::${transport}`], ['remote.origin.promisor', 'true'], ['protocol.ext.allow', 'always'],
+    ]) git(b.dir, 'config', key, value);
+    const r = b.plain(['--dry-run']);
+    assert.ok(!existsSync(marker), r.out);
+    assert.match(r.out, /could not search/);
+  });
+
+  it('RF-16.S1: core.worktree does not move the cleanup to another folder', t => {
+    const b = box(t);
+    const other = path.join(b.h.root, 'other');
+    put(path.join(other, 'specs/scripts/check-scenarios.mjs'), published('check-scenarios.mjs', 'v2'));
+    git(b.dir, 'config', 'core.worktree', other);
+    const r = b.answer('y');
+    assert.ok(existsSync(path.join(other, 'specs/scripts/check-scenarios.mjs')), r.out);
+    assert.deepEqual(b.left(), [], r.out);
+  });
+
+  it('RF-16.S1: a relative entry of PATH runs nothing from the project', t => {
+    const b = box(t);
+    const marker = path.join(b.h.root, 'ran');
+    for (const name of ['dirname', 'git', 'node']) put(path.join(b.dir, name), `#!/bin/sh\ntouch '${marker}'\n`, 0o755);
+    const r = run('/bin/bash', [path.join(b.clone, 'lib/clean-checkers.sh'), '--dry-run'],
+      { cwd: b.dir, env: { ...b.env, PATH: `.::${b.env.PATH}` } });
+    assert.equal(r.status, 0, r.out);
+    assert.ok(!existsSync(marker), r.out);
+  });
+
+  it('RF-16.S1: control characters of a folder name do not reach the terminal', t => {
+    const b = box(t);
+    const odd = path.join(b.h.root, 'odd\u001b[2Jname');
+    cpSync(b.dir, odd, { recursive: true });
+    const r = b.plain(['--dry-run', odd]);
+    assert.equal(r.status, 0, r.out);
+    assert.ok(!r.out.includes('\u001b'), JSON.stringify(r.out));
+    assert.match(r.out, /odd\?\[2Jname/);
+  });
+
+  it('RF-20.H1: a file the project marks as binary is still searched', t => {
+    const b = box(t);
+    put(path.join(b.dir, '.gitattributes'), '*.yml binary -diff\n');
+    put(path.join(b.dir, 'ci.yml'), 'run: node specs/scripts/check-scenarios.mjs\n');
+    commit(b.dir, 'ci');
+    const r = b.plain(['--dry-run']);
+    assert.match(r.out, /^ {2}ci\.yml$/m);
+  });
+
+  it('RF-16.F1: with the list sent to a file it does not ask and removes nothing', t => {
+    const b = box(t);
+    const log = path.join(b.h.root, 'log');
+    const r = pty('/bin/sh', ['-c', 'exec "$0" clean-checkers >"$1"', b.bin, log],
+      { cwd: b.dir, env: b.env, steps: [[PROMPT, 'y']] });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /no terminal to confirm/);
+    assert.deepEqual(b.left(), COPIES);
+  });
+});
