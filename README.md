@@ -161,10 +161,10 @@ one-line bootstrap, pass `RIGORKIT_WITH_DEVBOOSTER=1` to the receiving shell.
 The installer reads the release tags of the public DevBooster repository
 (`https://github.com/harrypotter48/dev-productivity-suite.git`, anonymous
 HTTPS, no credentials) and takes the latest `vX.Y.Z` of the accepted major, at
-least 1.1.0. It builds it with local Node and Yarn in a temporary folder and
+least 2.1.0. It builds it with local Node and Yarn in a temporary folder and
 installs it only if `package.json` and `dist/main.js` report the tag's version
-and the command answers `supports check`, `supports code-context` and
-`supports git-compact`; otherwise the previous DevBooster stays. The managed
+and the command answers `supports` for `check`, `code-context`, `git-compact`,
+`verify-tests`, `verify-trace` and `verify-scenarios`; otherwise the previous DevBooster stays. The managed
 checkout lives under `~/.dev-productivity-suite/releases/<commit>`. A launcher
 is linked from `~/.local/bin/devbooster` when available. Rigorkit discovers the
 managed command even when that directory is absent from `PATH`.
@@ -173,9 +173,10 @@ Later `rigorkit update` runs refresh a managed installation to the latest
 release of the accepted major. It records the commit behind each installed tag
 and refuses a tag that later points to another commit. A new major is never
 installed on its own: when one exists, `rigorkit update` and `rigorkit doctor`
-print one line naming it, and `rigorkit update --devbooster-version 2.0.0`
-(or `rigorkit install --with-devbooster --devbooster-version 2.0.0`) installs
-that exact version and accepts its major from then on. A failed fetch, build or
+print one line naming it, and `rigorkit update --devbooster-version 3.0.0`
+(or `rigorkit install --with-devbooster --devbooster-version 3.0.0`) installs
+that exact version and accepts its major from then on. A major accepted before
+the minimum moved past it moves up with it. A failed fetch, build or
 check keeps the previous DevBooster. `--dry-run` prints the policy and makes no
 network call. The key `devbooster_remote` in `~/.config/rigorkit/config` sets
 another `https` URL or an absolute local path (a mirror or a fork) instead of

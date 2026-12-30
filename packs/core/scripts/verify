@@ -74,7 +74,7 @@ while IFS= read -r candidate; do
 done < <(printf '%s\n' "${HOME:-/nonexistent}/.dev-productivity-suite/bin/devbooster"; type -aP devbooster 2>/dev/null)
 
 if [[ -z $engine ]]; then
-  # `--with-devbooster` alone stays on the accepted major (1 at first), which has no `verify`.
+  # `--with-devbooster` alone stays on an accepted major, which may have no `verify`.
   install='rigorkit update --with-devbooster --devbooster-version 2.1.0 (or newer)'
   [[ $found -eq 1 ]] || stop "DevBooster is not installed. Install it with: $install"
   stop "no DevBooster here has \`verify $check\`. Update it with: $install; or install the version .devbooster/config.yaml pins (rigorkit update --devbooster-version X.Y.Z), or raise its \`version:\`. If .devbooster/config.yaml cannot be read or its \`version:\` is invalid, fix it"

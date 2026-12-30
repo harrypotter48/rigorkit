@@ -5,7 +5,7 @@
 # Keeps the previous release until its replacement is verified.
 set -euo pipefail
 
-min_version=1.1.0   # raise it by editing this line when rigorkit needs a newer DevBooster
+min_version=2.1.0   # raise it by editing this line when rigorkit needs a newer DevBooster
 default_remote=https://github.com/harrypotter48/dev-productivity-suite.git
 base="$HOME/.dev-productivity-suite"
 launcher="$base/bin/devbooster"
@@ -40,11 +40,16 @@ ge() { # a >= b for X.Y.Z versions
     exit 0 }'
 }
 
-# Accepted major: the one recorded by the last install of a chosen version, 1 until then (RF-7).
-major=1
+# Accepted major: the one recorded by the last install of a chosen version (RF-7), and never below the
+# minimum's: a recorded major that has no usable release would stop every refresh (015 RF-14.E3).
+floor=${min_version%%.*}
+major=$floor
+outgrown=0
 if [ -f "$base/major" ] && [ ! -L "$base/major" ]; then
   m=$(head -n 1 "$base/major" 2>/dev/null || true)
-  if [[ "$m" =~ ^[1-9][0-9]*$ ]]; then major=$m; fi
+  if [[ "$m" =~ ^[1-9][0-9]*$ ]]; then
+    if [ "$m" -ge "$floor" ]; then major=$m; else outgrown=1; fi
+  fi
 fi
 want_major=''
 if [ -n "$want" ]; then
@@ -137,7 +142,7 @@ compatible() { # sets failed_check to the first step that does not pass
   matches_version "$1" || { failed_check="package.json does not match $tag"; return 1; }
   [ "$(node "$1/dist/main.js" --version 2>/dev/null)" = "$version" ] || { failed_check="dist/main.js does not report $version"; return 1; }
   local name
-  for name in check code-context git-compact; do
+  for name in check code-context git-compact verify-tests verify-trace verify-scenarios; do
     [ "$(node "$1/dist/main.js" supports "$name" 2>/dev/null)" = devbooster-supports-v1 ] || { failed_check="it does not answer supports $name"; return 1; }
   done
 }
@@ -148,7 +153,7 @@ record() { # tag record and accepted major, after a successful install or when c
     if [ -s "$base/tags" ] && [ -n "$(tail -c 1 "$base/tags" 2>/dev/null)" ]; then printf '\n' >> "$base/tags"; fi
     printf '%s %s\n' "$tag" "$commit" >> "$base/tags"
   fi
-  if [ -n "$want" ] || [ ! -f "$base/major" ]; then printf '%s\n' "${version%%.*}" > "$base/major"; fi
+  if [ -n "$want" ] || [ ! -f "$base/major" ] || [ "$outgrown" -eq 1 ]; then printf '%s\n' "${version%%.*}" > "$base/major"; fi
 }
 write_launcher() {
   mkdir -p "$base/bin"
