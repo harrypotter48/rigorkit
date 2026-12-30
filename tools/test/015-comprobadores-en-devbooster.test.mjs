@@ -7,6 +7,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { home, put, run, repo, testRemote, cloneAt, writeState, now, envFor, pty, NEED_PTY } from './update-fixture.mjs';
+import { setup } from './027-devbooster-fixture.mjs';
 
 const SCRIPT = path.join(repo, 'packs/core/scripts/verify');
 const NODE = path.dirname(process.execPath);
@@ -310,5 +311,36 @@ describe('015-comprobadores-en-devbooster: every station names the new command',
     assert.match(skill('sdd-tests'), /rigorkit script verify scenarios/);
     assert.doesNotMatch(skill('sdd-tests'), /Project scenario checker/);
     for (const check of ['tests', 'trace', 'scenarios']) assert.match(skill('sdd-verify'), new RegExp(`rigorkit script verify ${check}`));
+  });
+});
+
+describe('015-comprobadores-en-devbooster: the default install has the checks', () => {
+  const major = s => readFileSync(path.join(s.base, 'major'), 'utf8').trim();
+
+  it('RF-14.E2: the default install takes 2.1.0 or newer and refuses a release without the checks', t => {
+    const s = setup(t);
+    s.publish('v1.9.0');
+    s.publish('v2.1.0');
+    assert.equal(s.exec().status, 0);
+    assert.equal(s.version(), '2.1.0');
+    assert.equal(major(s), '2');
+    s.publish('v2.2.0', { supports: ['check', 'code-context', 'git-compact', 'verify-tests', 'verify-trace'] });
+    const r = s.exec();
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /supports verify-scenarios/);
+    assert.equal(s.version(), '2.1.0');
+  });
+
+  it('RF-14.E3: an accepted major below the minimum moves up and is recorded', t => {
+    const s = setup(t);
+    mkdirSync(s.base, { recursive: true });
+    writeFileSync(path.join(s.base, 'major'), '1\n');
+    s.publish('v1.9.0');
+    s.publish('v2.1.0');
+    assert.match(s.exec(['--dry-run']).out, /latest v2\.x/);
+    const r = s.exec();
+    assert.equal(r.status, 0, r.out);
+    assert.equal(s.version(), '2.1.0');
+    assert.equal(major(s), '2');
   });
 });
