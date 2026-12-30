@@ -42,6 +42,11 @@ test('038: a header that says the spec is not approved is not an approval', (t) 
     '> Status: draft | approved · Tier: trivial | story',
     '> Status: awaiting approval',
     '> Status: whatever',
+    '> Status: ready for approval',
+    '> Estado: sin aprobar',
+    '> Estado: aún no ha sido aprobada',
+    '> Status: draft, to be approved',
+    '> Status: not yet been accepted',
     '> Status: draft\n> Origin: HU-1 — owner-approved preview',
     '> Status: clarifying\n> Origin: HU-1 — owner-approved preview',
   ]) assert.equal(blocksDoneTasks(t, header), true, header);
@@ -62,6 +67,20 @@ test('038: approved and later states still count as approved', (t) => {
     '> Status: archived (accepted by the owner) · approved (AMEND-1)',
     '> Status: done',
     '> Status: current · Owner repo: x',
+    '> Estado: ampliación semanal aprobada por el usuario; en curso',
+    '> Estado: enmienda 1 aprobada 2026-12-05 (spec original aprobada 2026-12-04)',
+    '> Estado: clarificada (2 rondas); aprobada por el propietario',
+    '> Estado: terminado y aceptado',
+    '> Estado: autorizada por el /goal',
+    '> Estado: alcance autorizado',
+    '> Status: ✅ approved',
+    '> Status: Plan approved',
+    '> Status: accepted',
+    '> Estado: finalizado',
+    '> Status: shipped',
+    '> Status: frozen (B1..B4)',
+    '> Status: in implementation',
+    '> Estado: en implementación',
   ]) assert.equal(blocksDoneTasks(t, header), false, header);
 });
 
@@ -106,7 +125,8 @@ test('038: a later test(red) may add tests, to an existing file or a new one', (
   put(f.root, 'src/form.test.js', '// RF-8.H1: expected behavior\n// RF-9.H1: next block\n');
   put(f.root, 'src/next.test.js', '// RF-9.E1\n');
   commit(f.root, 'test(red): HU-1 next block');
-  for (const red of [undefined, f.red]) assert.deepEqual(checkFrozen({ ...f, red }).errors, []);
+  assert.deepEqual(checkFrozen({ ...f, red: undefined }).errors, []);
+  assert.equal(checkFrozen(f).ok, false, 'a pinned red accepts no later change without an amendment');
 });
 
 test('038: a later test(red) cannot delete a frozen test', (t) => {
@@ -143,6 +163,74 @@ test('038: an ID is not accepted because a longer one exists', (t) => {
   put(f.root, 'src/form.test.js', '// weaker\n');
   commit(f.root, 'test(amend): HU-1 AMEND-1');
   assert.equal(checkFrozen(f).ok, false);
+});
+
+test('038: appending to a test file without a final newline is still only adding', (t) => {
+  const f = fixture(t);
+  put(f.root, 'src/tail.test.js', '// RF-9.H1: first');
+  commit(f.root, 'test(red): HU-1 tail');
+  put(f.root, 'src/tail.test.js', '// RF-9.H1: first\n// RF-9.H2: second\n');
+  commit(f.root, 'test(red): HU-1 tail again');
+  assert.deepEqual(checkFrozen({ ...f, red: undefined }).errors, []);
+});
+
+test('038: a word that merely appears, or a longer ID, is not a recorded amendment', (t) => {
+  for (const cited of ['spec.md#Spec', 'spec.md#form', 'AMEND-7']) {
+    const f = fixture(t);
+    put(f.root, 'specs/changes/001-x/spec.md', '# Spec 001\n\nThe form. AMEND-7-A: other.\n');
+    put(f.root, 'src/form.test.js', '// weaker\n');
+    commit(f.root, `test(amend): HU-1 ${cited}`);
+    assert.equal(checkFrozen(f).ok, false, cited);
+  }
+});
+
+test('038: heading anchors as GitHub writes them, accents included', (t) => {
+  for (const [anchor, heading] of [['b1--form', '## B1 — Form'], ['questions--answers', '## Questions & answers'], ['aclaración-final', '## Aclaración final']]) {
+    const f = fixture(t);
+    put(f.root, 'specs/changes/001-x/spec.md', `# Spec\n\n${heading}\n`);
+    put(f.root, 'src/form.test.js', '// amended\n');
+    commit(f.root, `test(amend): HU-1 spec.md#${anchor}`);
+    assert.deepEqual(checkFrozen(f).errors, [], anchor);
+  }
+});
+
+test('038: an amendment is found next to the constitution of a package', (t) => {
+  const f = fixture(t);
+  const constitution = 'pkg/specs/constitution.md';
+  put(f.root, constitution, '# Constitution\n## Test paths (frozen tests)\n- `src/**/*.test.js`\n');
+  const base = commit(f.root, 'chore: package');
+  put(f.root, 'src/pkg.test.js', '// RF-1.H1\n');
+  commit(f.root, 'test(red): HU-2 package');
+  put(f.root, 'pkg/specs/changes/001-x/spec.md', '- AMEND-5: corrected\n');
+  put(f.root, 'src/pkg.test.js', '// amended\n');
+  commit(f.root, 'test(amend): HU-2 AMEND-5');
+  assert.deepEqual(checkFrozen({ root: f.root, base, constitution }).errors, []);
+});
+
+// ------------------------------------------------------------ noisy logs ---------------------------------------------
+function summary(t, content) {
+  const dir = scratch(t);
+  const log = path.join(dir, 'out.txt');
+  writeFileSync(log, content);
+  const r = spawnSync('bash', [SUMMARY, 'sh', '-c', `cat "${log}"; exit 1`], { encoding: 'utf8', env: { ...ENV, LANG: 'en_US.UTF-8', TMPDIR: dir } });
+  return r.stdout.split('--- last lines')[0];
+}
+const tail = '\nTests:       1 failed, 1 total\nSnapshots:   0 total\nTime:        1 s\nRan all test suites.\nDone.\n';
+
+test('038: repeated log lines and console frames do not push the failure out', (t) => {
+  const noise = Array.from({ length: 80 }, (_, i) => `[api] request received\n  console.log\n    value\n\n      at Object.log (src/noise.ts:${i + 1}:11)\n`).join('');
+  const shown = summary(t, `${noise}${failing('adds two numbers', 11, 12)}${tail}`);
+  for (const text of ['sum › adds two numbers', 'Received: 11', 'src/sum.test.ts:12:21']) assert.ok(shown.includes(text), text);
+});
+
+test('038: a byte that is not UTF-8 does not empty the summary', (t) => {
+  const shown = summary(t, Buffer.concat([Buffer.from([0xff, 0xfe, 0x0a]), Buffer.from(`${failing('adds two numbers', 11, 12)}${tail}`)]));
+  for (const text of ['sum › adds two numbers', 'Received: 11']) assert.ok(shown.includes(text), text);
+});
+
+test('038: node --test and pytest failures keep their name and place', (t) => {
+  const shown = summary(t, `  ✖ adds two numbers (1.2ms)\n    actual: 11,\n    expected: 3,\napp/loader.py:41: KeyError\n${tail}`);
+  for (const text of ['✖ adds two numbers', 'actual: 11', 'expected: 3', 'app/loader.py:41: KeyError']) assert.ok(shown.includes(text), text);
 });
 
 // ------------------------------------------------------------ wrapped git --------------------------------------------

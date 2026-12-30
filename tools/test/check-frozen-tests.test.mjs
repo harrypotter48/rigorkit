@@ -23,6 +23,7 @@ test('RF-8.F2: unauthorized test edit is rejected even after a later revert', t 
 });
 test('RF-8.H2: test amendment needs its cited spec amendment', t => {
   const f = fixture(t); put(f.root, 'src/nested/field.test.js', '// amended');
+  put(f.root, 'specs/changes/001-form/spec.md', '# Spec\n\n- AMEND-1: corrected acceptance\n');
   commit(f.root, 'test(amend): HU-1 AMEND-1 corrected acceptance');
   const result = checkFrozen(f); assert.equal(result.ok, true); assert.ok(result.amended.some(x => x.path === 'src/nested/field.test.js'));
 });
