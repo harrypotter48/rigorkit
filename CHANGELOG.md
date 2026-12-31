@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.0
+Global rules: unchanged
+New packs: none
+
+- The frozen-test, branch-trace and scenario checks now run in DevBooster: the SDD skills and CI ask them with `rigorkit script verify <tests|trace|scenarios>`, and rigorkit ships no checker copies. They need DevBooster 2.1.0 or later; without it the check is reported as not run, never as passed.
+- `rigorkit clean-checkers [--dry-run] [<folder>]` removes unchanged old copies from `specs/scripts/` after asking. `rigorkit update` names edited skill folders that still keep them.
+- `--with-devbooster` installs DevBooster 2.1.0 or later (major 2). A recorded major 1 moves up on its own, and versions below 2.1.0 are refused, also with `--devbooster-version`: a project pinned to one must raise its `version`.
+- A spec whose status negates approval no longer counts as approved.
+- `test-summary` keeps the failing test names with expected, received and location.
+- Frozen tests: a later `test(red)` may only add lines, a pinned red accepts no change, and a cited amendment must be written under `specs/`.
+- `git push`, `merge` and `stash` stay refused when wrapped in a `rigorkit script`.
+
 ## 0.13.0
 Global rules: changed
 New packs: none
