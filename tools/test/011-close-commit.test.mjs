@@ -36,12 +36,6 @@ test('RF-2.E2: sdd-implement proposes an ID-first green subject', () => {
   assert.ok(read(implement).includes('test(green): <id> <behavior>'));
 });
 
-test('RF-2.F1: an ID-first red subject still matches the factory-checks prefix (INV-1)', () => {
-  const checks = read('packs/sdd/skills/sdd-init/scripts/factory-checks.mjs');
-  assert.ok(checks.includes('/^test\\(red\\):/'), 'factory-checks red prefix changed');
-  assert.match('test(red): 011 close commit', /^test\(red\):/);
-});
-
 test('RF-3.H1: the repository AGENTS template equals the pack template', () => {
   assert.equal(read('specs/templates/AGENTS.md'), read(template));
 });

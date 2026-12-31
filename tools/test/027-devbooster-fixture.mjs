@@ -43,7 +43,7 @@ export function setup(t) {
   config();
   let n = 0;
   // Publishes a tag on a new commit; returns the commit.
-  const publish = (tag, { version = tag.replace(/^v/, ''), supports = ['check', 'code-context', 'git-compact'], buildFail = false, annotated = false } = {}) => {
+  const publish = (tag, { version = tag.replace(/^v/, ''), supports = ['check', 'code-context', 'git-compact', 'verify-tests', 'verify-trace', 'verify-scenarios'], buildFail = false, annotated = false } = {}) => {
     mkdirSync(path.join(work, 'dist'), { recursive: true });
     writeFileSync(path.join(work, 'package.json'), JSON.stringify({ name: 'devbooster', version }) + '\n');
     writeFileSync(path.join(work, 'dist/main.js'), MAIN_JS(version, supports));

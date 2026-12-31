@@ -34,11 +34,6 @@ export function measure(dir, baseline = path.join(dir, 'baseline.txt')) {
   return execute(script, ['--root', path.join(dir, 'repo'), '--baseline', baseline], dir);
 }
 
-export function check(spec, tests, cwd = repo) {
-  return execute(path.join(repo, 'packs/sdd/skills/sdd-init/scripts/check-scenarios.mjs'),
-    [spec, '--tests', tests], cwd);
-}
-
 export function replaceBody(file, body) {
   const original = readFileSync(file, 'utf8');
   const frontmatter = original.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);

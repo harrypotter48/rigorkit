@@ -71,6 +71,7 @@ case $cmd in
   update) exec "$ROOT/lib/update.sh" "$@" ;;
   scan) exec "$ROOT/lib/scan.sh" "$@" ;;
   doctor) exec "$ROOT/lib/doctor.sh" "$@" ;;
+  clean-checkers) exec "$ROOT/lib/clean-checkers.sh" "$@" ;;
   lane) exec "$ROOT/lib/lane.sh" "$@" ;;
   script) run_script "$@" ;;
   help) run_help "$@" ;;

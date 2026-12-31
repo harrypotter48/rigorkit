@@ -20,7 +20,6 @@ specs/
   half-wired.md                unfinished-feature register
   learnings/<id>-<slug>.md     reusable generic team knowledge, written by sdd-archive
   templates/                   copies from sdd-init
-  scripts/check-scenarios.mjs  scenario structure/test-coverage check, copied by sdd-init
 ```
 ID = NNN-kebab-name (e.g. 007-bank-transfer); methodology lives in rigorkit, project artifacts in their repo.
 
@@ -111,14 +110,15 @@ Use existing scoped unit/integration scripts and dependencies; no automatic pack
 The operating contract is implemented in local skills/agents and the checks below; it is not an installed-project migration or a release guarantee. Installation/adopting-project validation and owner slice acceptance remain separate from source delivery. The owner confirmed retaining both base reviewers and the existing token budget; proportional removal of reviewers is deferred.
 
 ## Implemented factory checks
-Setup copies self-contained Node >=18 checks into `specs/scripts/`. In this toolkit checkout use `tools/` instead. Declare real test globs (`*`, `**`, `?`) under constitution `Test paths (frozen tests)`; unsupported/missing patterns fail closed. Record the owner-approved change base and red hash in the slice handoff.
+DevBooster carries the checks and `rigorkit script verify <tests|trace|scenarios>` asks it for them; nothing is copied into the project. Without DevBooster (`rigorkit update --with-devbooster --devbooster-version 2.1.0` or newer), or when the version the project pins lacks them, the script says it could not check and exits 2, which is never a pass. Older copies in `specs/scripts/` are no longer used; `rigorkit clean-checkers` removes the untouched ones after asking. Declare real test globs (`*`, `**`, `?`) under constitution `Test paths (frozen tests)`; unsupported/missing patterns fail closed. Record the owner-approved change base and red hash in the slice handoff.
 
 ```bash
-node specs/scripts/check-frozen-tests.mjs --base <confirmed-base> --red <approved-red>
-node specs/scripts/check-branch-trace.mjs --base <confirmed-base>
+rigorkit script verify tests --base <confirmed-base> --red <approved-red>
+rigorkit script verify trace --base <confirmed-base>
+rigorkit script verify scenarios specs/changes/<id>/spec.md
 ```
 
-Frozen checks pin the constitution test policy to the approved red and inspect intermediate commits and staged/unstaged/untracked tests, including edit/revert and rename/deletion. Only `test(amend):` with an `AMEND-...` or `spec.md#...` citation passes its lexical amendment gate; owner approval and actual amendment remain reviewer responsibilities. Every real commit still needs explicit approval except `test(red):` and `test(amend):`, committed once their checks pass; `test(green):` and `refactor(<id>):` are proposed conventions, not automatic actions.
+Frozen checks pin the constitution test policy to the approved red and inspect intermediate commits and staged/unstaged/untracked tests, including edit/revert and rename/deletion. With `--red`, any later test change needs an amendment. Without it, the oldest `test(red):` is the boundary and a later `test(red):` may add lines but not replace or delete them (added lines are not inspected, so prefer `--red`). An amendment is `test(amend):` citing an `AMEND-...` id, or a `spec.md#` RF/INV id or heading anchor, written under `specs/` or next to the constitution; this gate only checks that it exists, so owner approval and its meaning remain reviewer responsibilities. Every real commit still needs explicit approval except `test(red):` and `test(amend):`, committed once their checks pass; `test(green):` and `refactor(<id>):` are proposed conventions, not automatic actions.
 
 Branch trace flags unexplained branch additions in JS/TS hunks, checking the index and worktree independently and inspecting executable template interpolations. References can be RF scenario IDs or INV IDs; deleted/other-hunk references do not count. This is lexical evidence only, not an AST/semantic proof: explain false positives with the owner and never add meaningless markers to manufacture green. Checks precede reviewers when applicable; no frozen red for an approved trivial/manual-only exception must be explicitly recorded.
 

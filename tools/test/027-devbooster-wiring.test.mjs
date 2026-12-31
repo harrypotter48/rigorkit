@@ -26,20 +26,20 @@ const read = (file) => readFileSync(file, 'utf8');
 // ---- RF-7 / RF-8 the option through install ---------------------------------------------------------
 test('027: RF-7.H1 install --with-devbooster --devbooster-version installs exactly that tag and accepts its major', (t) => {
   const s = rig(t);
-  s.publish('v1.1.0'); s.publish('v2.0.0'); s.publish('v2.1.0');
-  const r = s.install(['--with-devbooster', '--devbooster-version', '2.0.0']);
+  s.publish('v2.1.0'); s.publish('v3.0.0'); s.publish('v3.1.0');
+  const r = s.install(['--with-devbooster', '--devbooster-version', '3.0.0']);
   assert.equal(r.status, 0, r.out);
-  assert.equal(s.version(), '2.0.0');
-  assert.equal(read(path.join(s.base, 'major')).trim(), '2');
+  assert.equal(s.version(), '3.0.0');
+  assert.equal(read(path.join(s.base, 'major')).trim(), '3');
 });
 
 test('027: RF-8.F1 install refuses a version that is not X.Y.Z, or the option without --with-devbooster, and writes nothing', (t) => {
   const s = rig(t);
-  s.publish('v1.1.0');
+  s.publish('v2.1.0');
   const bad = s.install(['--with-devbooster', '--devbooster-version', 'latest']);
   assert.notEqual(bad.status, 0);
   assert.match(bad.out, /^error: .*X\.Y\.Z/m);
-  const alone = s.install(['--devbooster-version', '1.1.0']);
+  const alone = s.install(['--devbooster-version', '2.1.0']);
   assert.notEqual(alone.status, 0);
   assert.match(alone.out, /^error: .*--with-devbooster/m);
   assert.equal(existsSync(path.join(s.project, '.rigorkit-version')), false);
@@ -51,7 +51,7 @@ test('027: RF-9.E1 install --with-devbooster --dry-run prints the policy, makes 
   s.config(path.join(s.root, 'does-not-exist.git'));
   const r = s.install(['--with-devbooster', '--dry-run']);
   assert.equal(r.status, 0, r.out);
-  assert.match(r.out, /Would install or refresh DevBooster.*latest v1\.x.*minimum 1\.1\.0/);
+  assert.match(r.out, /Would install or refresh DevBooster.*latest v2\.x.*minimum 2\.1\.0/);
   assert.equal(existsSync(s.base), false);
 });
 
@@ -75,16 +75,16 @@ function updateRig(t) {
 
 test('027: RF-7.H1 rigorkit update --devbooster-version installs exactly that tag after moving to the new release', (t) => {
   const u = updateRig(t);
-  u.suite.publish('v1.1.0'); u.suite.publish('v2.0.0'); u.suite.publish('v2.1.0');
-  const r = u.upd(['--devbooster-version', '2.0.0']);
-  assert.equal(u.version(), '2.0.0', r.out);
-  assert.equal(read(path.join(u.base, 'major')).trim(), '2');
+  u.suite.publish('v2.1.0'); u.suite.publish('v3.0.0'); u.suite.publish('v3.1.0');
+  const r = u.upd(['--devbooster-version', '3.0.0']);
+  assert.equal(u.version(), '3.0.0', r.out);
+  assert.equal(read(path.join(u.base, 'major')).trim(), '3');
 });
 
 test('027: RF-8.E1 rigorkit update refuses a malformed version before changing anything', (t) => {
   const u = updateRig(t);
-  u.suite.publish('v1.1.0');
-  const r = u.upd(['--devbooster-version', '1.2.0; touch pwned']);
+  u.suite.publish('v2.1.0');
+  const r = u.upd(['--devbooster-version', '2.2.0; touch pwned']);
   assert.notEqual(r.status, 0);
   assert.match(r.out, /X\.Y\.Z/);
   assert.equal(u.version(), null);
@@ -97,25 +97,25 @@ test('027: RF-9.H1 rigorkit update --dry-run prints the DevBooster policy and wr
   writeFileSync(path.join(u.base, 'bin/devbooster'), '#!/bin/sh\n');
   chmodSync(path.join(u.base, 'bin/devbooster'), 0o755);
   const r = u.upd(['--dry-run']);
-  assert.match(r.out, /DevBooster.*latest v1\.x.*minimum 1\.1\.0/);
+  assert.match(r.out, /DevBooster.*latest v2\.x.*minimum 2\.1\.0/);
   assert.equal(existsSync(path.join(u.base, 'releases')), false);
 });
 
 // ---- RF-6 the new-major line ------------------------------------------------------------------------------------
 test('027: RF-6.H1 rigorkit update prints one line for a higher major and does not install it', (t) => {
   const u = updateRig(t);
-  u.suite.publish('v1.1.0'); u.suite.publish('v2.0.0');
+  u.suite.publish('v2.1.0'); u.suite.publish('v3.0.0');
   const r = u.upd(['--with-devbooster']);
-  assert.equal(u.version(), '1.1.0', r.out);
-  assert.match(r.out, /DevBooster v2\.0\.0 is available; install it with rigorkit update --devbooster-version 2\.0\.0/);
+  assert.equal(u.version(), '2.1.0', r.out);
+  assert.match(r.out, /DevBooster v3\.0\.0 is available; install it with rigorkit update --devbooster-version 3\.0\.0/);
   assert.equal((r.out.match(/is available/g) ?? []).length, 1);
 });
 
-test('027: RF-6.E1 rigorkit update prints no line when only 1.x tags exist', (t) => {
+test('027: RF-6.E1 rigorkit update prints no line when only 2.x tags exist', (t) => {
   const u = updateRig(t);
-  u.suite.publish('v1.1.0');
+  u.suite.publish('v2.1.0');
   const r = u.upd(['--with-devbooster']);
-  assert.equal(u.version(), '1.1.0', r.out);
+  assert.equal(u.version(), '2.1.0', r.out);
   assert.doesNotMatch(r.out, /is available/);
 });
 
@@ -132,10 +132,10 @@ function doctorRig(t) {
 
 test('027: RF-6.H1 rigorkit doctor prints the line from the note and still exits 0', (t) => {
   const d = doctorRig(t);
-  d.note('v2.0.0\n');
+  d.note('v3.0.0\n');
   const r = d.doctor();
   assert.equal(r.status, 0, r.out);
-  assert.match(r.out, /DevBooster v2\.0\.0 is available; install it with rigorkit update --devbooster-version 2\.0\.0/);
+  assert.match(r.out, /DevBooster v3\.0\.0 is available; install it with rigorkit update --devbooster-version 3\.0\.0/);
 });
 
 test('027: RF-6.F1 rigorkit doctor with no note, or an unreadable one, prints no line and no error', (t) => {
@@ -151,7 +151,7 @@ test('027: RF-6.F1 rigorkit doctor with no note, or an unreadable one, prints no
 
 test('027: RF-6.S1 rigorkit doctor never shows a note with control characters or a malformed tag', (t) => {
   const d = doctorRig(t);
-  d.note('v2.0.0\u001b[31m injected\n');
+  d.note('v3.0.0\u001b[31m injected\n');
   const r = d.doctor();
   assert.equal(r.out.includes('\u001b'), false);
   assert.doesNotMatch(r.out, /injected/);

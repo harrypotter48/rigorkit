@@ -18,7 +18,7 @@ test('027: RF-10.H1 the help, the man page and the README describe the policy, t
   }
   const readme = read('README.md');
   assert.match(readme, /devbooster_remote/);
-  assert.match(readme, /1\.1\.0/);
+  assert.match(readme, /2\.1\.0/);
   assert.match(readme, /new major|higher major/i);
   assert.match(readme, /builds? .*(code|repository)|runs? code from/i);
 });

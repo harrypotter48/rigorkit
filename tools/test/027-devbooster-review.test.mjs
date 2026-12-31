@@ -21,17 +21,17 @@ test('027: RF-8.F2 install.sh --devbooster-version with no value ends with the u
 
 test('027: RF-5.E2 a record that does not end with a newline is not glued to the next line', (t) => {
   const s = setup(t);
-  const a = s.publish('v1.1.0');
+  const a = s.publish('v2.1.0');
   mkdirSync(s.base, { recursive: true });
-  writeFileSync(path.join(s.base, 'tags'), `v1.0.0 ${'a'.repeat(40)}`);   // no trailing newline
+  writeFileSync(path.join(s.base, 'tags'), `v2.0.0 ${'a'.repeat(40)}`);   // no trailing newline
   assert.equal(s.exec().status, 0);
   const lines = read(path.join(s.base, 'tags')).trim().split('\n');
-  assert.deepEqual(lines, [`v1.0.0 ${'a'.repeat(40)}`, `v1.1.0 ${a}`]);
+  assert.deepEqual(lines, [`v2.0.0 ${'a'.repeat(40)}`, `v2.1.0 ${a}`]);
 });
 
 test('027: RF-5.S2 a record that is a link is never written through', (t) => {
   const s = setup(t);
-  s.publish('v1.1.0');
+  s.publish('v2.1.0');
   mkdirSync(s.base, { recursive: true });
   const outside = path.join(s.root, 'outside.txt');
   writeFileSync(outside, 'untouched\n');
@@ -43,26 +43,26 @@ test('027: RF-5.S2 a record that is a link is never written through', (t) => {
 
 test('027: RF-5.S3 a record line without a full commit does not count as a record and is not trusted', (t) => {
   const s = setup(t);
-  s.publish('v1.1.0');
+  s.publish('v2.1.0');
   assert.equal(s.exec().status, 0);
-  writeFileSync(path.join(s.base, 'tags'), 'v1.1.0\n');
+  writeFileSync(path.join(s.base, 'tags'), 'v2.1.0\n');
   const r = s.exec();
   assert.equal(r.status, 0, r.out);
-  assert.match(read(path.join(s.base, 'tags')), /^v1\.1\.0 [0-9a-f]{40}$/m);
+  assert.match(read(path.join(s.base, 'tags')), /^v2\.1\.0 [0-9a-f]{40}$/m);
 });
 
 test('027: RF-1.S2 a tag with an absurdly long version part cannot outrank the real releases', (t) => {
   const s = setup(t);
-  s.publish('v1.1.0');
-  s.publish('v1.99999999999999999999.0');
+  s.publish('v2.1.0');
+  s.publish('v2.99999999999999999999.0');
   const r = s.exec();
   assert.equal(r.status, 0, r.out);
-  assert.equal(s.version(), '1.1.0');
+  assert.equal(s.version(), '2.1.0');
 });
 
 test('027: RF-2.S1 a leftover install lock gives a message that says how to recover', (t) => {
   const s = setup(t);
-  s.publish('v1.1.0');
+  s.publish('v2.1.0');
   mkdirSync(path.join(s.base, 'install.lock'), { recursive: true });
   const r = s.exec();
   assert.equal(r.status, 1, r.out);

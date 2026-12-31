@@ -32,24 +32,3 @@ in the baseline must hold that target (0% means no growth) instead of the origin
 
 Tests mutate only temporary copies to exercise one boundary at a time. Report
 assertions use readable file/pack rows and values without fixing spacing or columns.
-
-## Scenario checker
-
-Each subdirectory in `scenarios/` is a separate change, with its own `spec.md` and
-test-search directory. `tests/coverage.test.txt` contains source-search input for
-the existing checker; it is not an executable test or evidence of actual assertions.
-The marker filenames use `.test.txt`, which the checker's test-file pattern accepts.
-When a `tests` directory is passed directly as the search root, its files are matched
-by filename: the directory-name heuristic applies only to nested directories.
-
-- `fixture-english` and `fixture-spanish` differ in their section heading.
-- `fixture-no-heading` lacks either recognized heading.
-- `fixture-manual` requires no automated test for its manual row.
-- `fixture-missing-test` keeps another change's scenario ID and this change's
-  longer scenario ID in separate source files. Neither file satisfies both the
-  change ID and the exact scenario ID required by the checker. Keeping them in
-  one file would incorrectly make this negative fixture covered by design.
-
-The executable tests and their assertions live in `tools/test/`. The integration
-test of the actual change passes only that directory to the checker, keeping
-synthetic coverage markers out of the change's coverage search.

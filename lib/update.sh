@@ -310,6 +310,23 @@ stage_pack() { # pack agents what-is-left [flag]
 managed_pair() { # pack agent
   printf '%s\n%s\n' "$pairs" "$ronly" | RK_P="$1" RK_A="$2" awk -F'\t' '$1==ENVIRON["RK_P"] && $2==ENVIRON["RK_A"] { f=1 } END { exit !f }'
 }
+# 015 RF-15: a skill folder the owner keeps may still hold checkers rigorkit no longer ships. Reads
+# scope_refresh's variables (dynamic scope): stage, KIND, BASE, SBASE. Only warns.
+name_old_checkers() {
+  local kind p a path fp rel name
+  while IFS="$TAB" read -r kind p a path fp <&3; do
+    [ "$kind" = skill ] || continue
+    rel="${path#"$BASE"/}"
+    [ -d "$SBASE/$rel" ] || continue
+    for name in factory-checks check-frozen-tests check-branch-trace check-scenarios; do
+      if [ -f "$path/scripts/$name.mjs" ] && [ ! -e "$SBASE/$rel/scripts/$name.mjs" ]; then
+        display_safe warning "$path: keeps copies of the checkers rigorkit no longer ships; \`rigorkit script verify\` runs them now"
+        break
+      fi
+    done
+  done 3< <(awk -F'\t' '!seen[$4]++' "$stage/items")
+}
+
 scope_refresh() {
   local from="$1" to="$2"
   local recver pairs packs p stage models d path rel staged kind fp scope srec ronly ronlypacks
@@ -445,6 +462,7 @@ scope_refresh() {
   # A kept new copy without a record line gets fingerprint "-" (never an "=" in the record).
   awk -F'\t' -v OFS='\t' '$1=="add" && $7=="=" { $7="-" } { print }' "$EDITS" > "$EDITS.t" && mv "$EDITS.t" "$EDITS"
   [ "$DRY" -eq 1 ] || apply_edits
+  [ "$DRY" -eq 1 ] || name_old_checkers
 
   if [ "$KIND" = project ]; then project_rename; scope_version "$to"; return 0; fi
 
