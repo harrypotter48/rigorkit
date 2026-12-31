@@ -1,6 +1,6 @@
 # Spec 015 — the SDD checks move to DevBooster
 > Status: approved · Tier: feature · DoD: critical · Owner repo: DevBooster · Affected repos: rigorkit
-> Origin: owner request. The full agreement lives in DevBooster, `specs/changes/015-comprobadores-en-devbooster/spec.md`; this file records only rigorkit's share.
+> Origin: owner request. The full agreement lives in DevBooster, `specs/archive/015-comprobadores-en-devbooster/spec.md`; this file records only rigorkit's share.
 
 This change keeps the owner's ID in both repositories, although rigorkit already used number 015 for `015-project-registry`.
 
